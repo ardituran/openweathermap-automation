@@ -1,94 +1,94 @@
 # OpenWeatherMap Automation
 
-Test automation untuk halaman API OpenWeatherMap, ditulis dengan Playwright dan JavaScript. Repo ini adalah portofolio kerja QA automation: dari menyusun skenario uji, membangun Page Object Model, sampai menjalankan pengujian lintas perangkat.
+Test automation for the OpenWeatherMap API page, written with Playwright and JavaScript. This repository is a QA automation portfolio piece: it covers test scenario design, a Page Object Model, and cross-device test execution.
 
-## Tentang proyek ini
+## About this project
 
-Proyek ini menguji halaman `https://openweathermap.org/api` secara otomatis. Tujuannya memastikan halaman produk API tampil benar, tautan dokumentasi berfungsi, tombol Subscribe bereaksi, dan tampilan tetap rapi di layar mobile.
+This project tests the `https://openweathermap.org/api` page automatically. Its goal is to make sure the API products page renders correctly, documentation links work, the Subscribe button responds, and the layout stays clean on mobile screens.
 
-Pengujian berjalan terhadap situs OpenWeatherMap yang hidup, bukan tiruan lokal. Hasil uji bisa berubah bila situsnya berubah.
+The tests run against the live OpenWeatherMap website, not a local mock. Results can change when the site changes.
 
-## Skenario uji
+## Test scenarios
 
-Lima skenario ada di `tests/api-page.spec.js`:
+Five scenarios live in `tests/api-page.spec.js`:
 
-1. **Page Load & Content Verification** — halaman API termuat, judul dan heading utama tampil, minimal 5 produk API terlihat.
-2. **API Product Card Validation** — setiap kartu produk API punya elemen wajib: nama produk, tautan API doc, dan tombol Subscribe.
-3. **Navigate to API Documentation** — klik tautan API doc membawa ke halaman dokumentasi yang benar.
-4. **Subscribe Button Interaction** — klik tombol Subscribe memicu aksi yang terdeteksi, misalnya halaman baru atau dialog.
-5. **Mobile Responsive Design** — tampilan tetap benar pada viewport mobile, tanpa scroll horizontal.
+1. **Page Load & Content Verification** — the API page loads, the title and main heading are visible, and at least 5 API products are shown.
+2. **API Product Card Validation** — every API product card has the required elements: product name, API doc link, and Subscribe button.
+3. **Navigate to API Documentation** — clicking an API doc link lands on the correct documentation page.
+4. **Subscribe Button Interaction** — clicking the Subscribe button triggers a detectable action, such as a new page or a dialog.
+5. **Mobile Responsive Design** — the layout stays correct on a mobile viewport, with no horizontal scrolling.
 
-Produk API yang divalidasi terdaftar di `helpers/testData.js`: One Call API 3.0, Current Weather Data, Air Pollution API, Geocoding API, dan 5 Day / 3 Hour Forecast.
+The API products under test are listed in `helpers/testData.js`: One Call API 3.0, Current Weather Data, Air Pollution API, Geocoding API, and 5 Day / 3 Hour Forecast.
 
 ## Tech stack
 
-- Playwright Test (`@playwright/test` versi 1.40 ke atas)
+- Playwright Test (`@playwright/test` version 1.40 and up)
 - JavaScript (Node.js)
-- Pola Page Object Model (POM)
-- Browser uji: Desktop Chrome dan Mobile Chrome (profil iPhone SE)
+- Page Object Model (POM) pattern
+- Test browsers: Desktop Chrome and Mobile Chrome (iPhone SE profile)
 
-## Struktur proyek
+## Project structure
 
 ```
 openweathermap-automation/
 ├── tests/
-│   └── api-page.spec.js       # 5 skenario uji
+│   └── api-page.spec.js       # 5 test scenarios
 ├── pages/
-│   └── APIPage.js             # Page Object Model halaman API
+│   └── APIPage.js             # Page Object Model for the API page
 ├── helpers/
-│   └── testData.js            # data uji dan nilai yang diharapkan
-├── playwright.config.js       # konfigurasi Playwright
-├── package.json               # dependensi dan perintah npm
+│   └── testData.js            # test data and expected values
+├── playwright.config.js       # Playwright configuration
+├── package.json               # dependencies and npm scripts
 └── README.md
 ```
 
-Peran tiap bagian:
+What each part does:
 
-- `tests/api-page.spec.js` berisi skenario uji. Setiap skenario satu fungsi `test`, lengkap dengan langkah dan assertion.
-- `pages/APIPage.js` menyembunyikan detail selector di balik method seperti `findAPIProduct()` dan `clickSubscribeButton()`. Skenario tidak perlu tahu struktur HTML halaman.
-- `helpers/testData.js` memisahkan data uji dari kode uji. Mengubah daftar produk atau nilai yang diharapkan cukup di satu file ini.
+- `tests/api-page.spec.js` holds the test scenarios. Each scenario is one `test` function with its steps and assertions.
+- `pages/APIPage.js` hides selector details behind methods like `findAPIProduct()` and `clickSubscribeButton()`. Scenarios do not need to know the page's HTML structure.
+- `helpers/testData.js` keeps test data separate from test code. Changing the product list or expected values only touches this one file.
 
-## Cara menjalankan
+## Getting started
 
-Prasyarat: Node.js versi 16 ke atas dan npm.
+Prerequisites: Node.js version 16 or higher and npm.
 
-1. Clone repo ini.
-2. Install dependensi:
+1. Clone this repository.
+2. Install dependencies:
 
    ```bash
    npm install
    ```
 
-3. Install browser Playwright:
+3. Install Playwright browsers:
 
    ```bash
    npx playwright install
    ```
 
-Perintah yang tersedia di `package.json`:
+Available npm scripts in `package.json`:
 
-| Perintah | Fungsi |
+| Command | What it does |
 | --- | --- |
-| `npm test` | jalankan semua uji, headless |
-| `npm run test:headed` | jalankan uji dengan browser terlihat |
-| `npm run test:debug` | jalankan uji dalam mode debug |
-| `npm run test:ui` | buka mode UI Playwright yang interaktif |
-| `npm run test:report` | buka laporan HTML hasil uji |
+| `npm test` | run all tests, headless |
+| `npm run test:headed` | run tests with the browser visible |
+| `npm run test:debug` | run tests in debug mode |
+| `npm run test:ui` | open the interactive Playwright UI mode |
+| `npm run test:report` | open the HTML test report |
 
-## Konfigurasi
+## Configuration
 
-Pengaturan utama di `playwright.config.js`:
+Main settings in `playwright.config.js`:
 
-- Base URL `https://openweathermap.org`. Semua uji menyasar halaman `/api`.
-- Timeout 30 detik per uji, 5 detik per assertion, 10 detik per aksi.
-- Uji berjalan paralel. Di CI: retry 2 kali dengan 1 worker. Di lokal: tanpa retry.
-- Bukti kegagalan: screenshot saat gagal, video disimpan saat gagal, trace diambil pada percobaan ulang pertama.
-- Laporan: HTML plus daftar hasil di terminal.
+- Base URL `https://openweathermap.org`. All tests target the `/api` page.
+- Timeout of 30 seconds per test, 5 seconds per assertion, 10 seconds per action.
+- Tests run in parallel. On CI: 2 retries with 1 worker. Locally: no retries.
+- Failure evidence: screenshot on failure, video kept on failure, trace captured on the first retry.
+- Reporting: HTML report plus a result list in the terminal.
 
-Untuk menambah browser lain, buka bagian `firefox` yang masih dikomentari di `playwright.config.js`.
+To add another browser, uncomment the `firefox` section in `playwright.config.js`.
 
-## Catatan dan keterbatasan
+## Notes and limitations
 
-- Uji berjalan ke situs OpenWeatherMap yang hidup. Bila struktur HTML berubah, selector di `pages/APIPage.js` mungkin perlu disesuaikan.
-- Perilaku tombol Subscribe bisa berbeda-beda: redirect, modal, atau minta login.
-- Deteksi menu mobile bersifat opsional karena situs mungkin hanya memakai CSS responsif.
+- Tests run against the live OpenWeatherMap site. If the HTML structure changes, selectors in `pages/APIPage.js` may need updating.
+- The Subscribe button can behave differently over time: redirect, modal, or login prompt.
+- Mobile menu detection is optional because the site may rely on responsive CSS alone.
