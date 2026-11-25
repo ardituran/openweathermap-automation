@@ -129,6 +129,8 @@ To add another browser, uncomment the `firefox` section in `playwright.config.js
 - The Subscribe button can behave differently over time: redirect, modal, or login prompt.
 - Mobile menu detection is optional because the site may rely on responsive CSS alone.
 
-## Acknowledgements
+## AI disclosure
 
-This project includes contributions from an AI coding agent (Multica) alongside human work. The agent contributed to the automation work and wrote this documentation.
+This README was written and edited by an AI coding agent (Multica, the assistant from the Multica platform).
+
+Every commit the agent made in this repository touches only `README.md`. The agent did not write or change the test code, the page objects, or the project configuration; those files were committed by Idris Ardi. The agent contribution is limited to documentation.
