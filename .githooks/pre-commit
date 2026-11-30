@@ -1,0 +1,33 @@
+#!/bin/sh
+# Hook pre-commit repo ardituran.
+#
+# Pasang sekali di setiap clone:
+#   git config core.hooksPath .githooks
+#
+# Tugas: menolak commit yang membawa nilai kredensial. Pemeriksaannya memakai
+# tools/check-no-secrets.sh --staged. Yang dilaporkan hanya nama pola dan
+# letak berkas:baris, tidak pernah isi nilainya.
+
+set -eu
+
+if [ -z "$(git diff --cached --name-only --diff-filter=ACM)" ]; then
+	exit 0
+fi
+
+root=$(git rev-parse --show-toplevel)
+
+if [ -f "$root/tools/check-no-secrets.sh" ]; then
+	if ! bash "$root/tools/check-no-secrets.sh" --staged; then
+		printf 'Commit ditolak. Hapus nilai kredensial di berkas di atas, lalu simpan hanya lewat environment.\n' >&2
+		exit 1
+	fi
+fi
+
+if command -v gitleaks >/dev/null 2>&1; then
+	if ! gitleaks protect --staged --redact --no-banner -q; then
+		printf 'Commit ditolak oleh gitleaks.\n' >&2
+		exit 1
+	fi
+fi
+
+exit 0
