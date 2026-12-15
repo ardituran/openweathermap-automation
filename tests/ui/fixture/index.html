@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Weather API - OpenWeatherMap</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; color: #111827; background: #ffffff; }
+    main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
+    h1 { font-size: 32px; line-height: 1.15; margin: 0 0 8px; }
+    .lead { color: #4b5563; margin: 0 0 32px; }
+    .product-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    section[data-product] { border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; }
+    section[data-product] h2 { font-size: 20px; margin: 0 0 8px; }
+    section[data-product] p { color: #4b5563; margin: 0 0 16px; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    a { color: #0b63c5; }
+    .subscribe { display: inline-block; padding: 8px 14px; border-radius: 8px; background: #0b63c5; color: #ffffff; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Weather APIs for what you build next</h1>
+    <p class="lead">This page is a static fixture. It mirrors the contract the page object expects, so the UI suite can run without the live site.</p>
+
+    <div class="product-grid">
+      <section data-product="one-call">
+        <h2>One Call API 4.0</h2>
+        <p>Current weather, forecasts, and history in one request.</p>
+        <div class="actions">
+          <a href="/api/one-call-4">Documentation</a>
+          <a class="subscribe" href="/pricing?product=one-call">Subscribe</a>
+        </div>
+      </section>
+
+      <section data-product="current">
+        <h2>Current Weather Data</h2>
+        <p>Live conditions for any coordinate on earth.</p>
+        <div class="actions">
+          <a href="/api/current">Documentation</a>
+          <a class="subscribe" href="/pricing?product=current">Subscribe</a>
+        </div>
+      </section>
+
+      <section data-product="forecast5">
+        <h2>5 Day / 3 Hour Forecast</h2>
+        <p>Forecast in three hour steps for five days.</p>
+        <div class="actions">
+          <a href="/api/forecast5">Documentation</a>
+          <a class="subscribe" href="/pricing?product=forecast5">Subscribe</a>
+        </div>
+      </section>
+
+      <section data-product="air-pollution">
+        <h2>Air Pollution API</h2>
+        <p>Air quality index, pollutants, and forecast.</p>
+        <div class="actions">
+          <a href="/api/air-pollution">Documentation</a>
+          <a class="subscribe" href="/pricing?product=air-pollution">Subscribe</a>
+        </div>
+      </section>
+
+      <section data-product="geocoding">
+        <h2>Geocoding API</h2>
+        <p>Turn a place name into coordinates and back.</p>
+        <div class="actions">
+          <a href="/api/geocoding">Documentation</a>
+          <a class="subscribe" href="/pricing?product=geocoding">Subscribe</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
