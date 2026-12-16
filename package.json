@@ -4,7 +4,7 @@
   "description": "Playwright and JavaScript automation for the OpenWeatherMap API page, with a deterministic fixture suite and a separate live smoke suite",
   "private": true,
   "scripts": {
-    "test": "playwright test --project=ui-desktop --project=ui-mobile",
+    "test": "playwright test --project=ui-desktop --project=ui-mobile --project=api-stub",
     "test:live": "playwright test --project=live",
     "test:headed": "playwright test --project=ui-desktop --headed",
     "test:debug": "playwright test --project=ui-desktop --debug",
@@ -12,7 +12,9 @@
     "test:report": "playwright show-report",
     "serve:fixture": "node tools/serve-fixture.js",
     "check:secrets": "bash tools/check-no-secrets.sh",
-    "check:secrets:staged": "bash tools/check-no-secrets.sh --staged"
+    "check:secrets:staged": "bash tools/check-no-secrets.sh --staged",
+    "test:api": "playwright test --project=api-stub",
+    "serve:api-stub": "node tools/serve-api-stub.js"
   },
   "keywords": [
     "playwright",
@@ -26,6 +28,7 @@
     "node": ">=18"
   },
   "devDependencies": {
-    "@playwright/test": "^1.40.0"
+    "@playwright/test": "^1.40.0",
+    "ajv": "^8.20.0"
   }
 }

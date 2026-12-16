@@ -1,0 +1,49 @@
+const { test, expect } = require('@playwright/test');
+const Ajv = require('ajv');
+const { currentWeatherSchema, errorSchema } = require('../../../helpers/apiSchema');
+
+/**
+ * Live API suite, tagged @live. Needs a real key in OPENWEATHER_API_KEY.
+ * Without the key every case is skipped with a reason, instead of failing, so a
+ * contributor without credentials still gets a green run and a clear message.
+ *
+ * A new OpenWeatherMap key can take up to two hours to activate. A 401 on the
+ * first run therefore usually means "not active yet", not "wrong key".
+ */
+const API_KEY = process.env.OPENWEATHER_API_KEY;
+const ENDPOINT = 'https://api.openweathermap.org/data/2.5/weather';
+
+const ajv = new Ajv({ allErrors: true });
+const validateCurrent = ajv.compile(currentWeatherSchema);
+const validateError = ajv.compile(errorSchema);
+
+test.describe('Current weather API, live @live', () => {
+  test.skip(!API_KEY, 'OPENWEATHER_API_KEY is not set, live API cases skipped');
+
+  test('@live a valid key returns 200 with a schema valid body', async ({ request }) => {
+    const response = await request.get(ENDPOINT, {
+      params: { q: 'London', units: 'metric', appid: API_KEY },
+    });
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+    expect(validateCurrent(body), ajv.errorsText(validateCurrent.errors)).toBe(true);
+    expect(body.name).toMatch(/London/i);
+  });
+
+  test('@live a wrong key returns 401', async ({ request }) => {
+    const response = await request.get(ENDPOINT, {
+      params: { q: 'London', appid: 'this-key-is-not-valid' },
+    });
+    expect(response.status()).toBe(401);
+    expect(validateError(await response.json())).toBe(true);
+  });
+
+  test('@live an unknown city returns 404', async ({ request }) => {
+    const response = await request.get(ENDPOINT, {
+      params: { q: 'Atlantis', appid: API_KEY },
+    });
+    expect(response.status()).toBe(404);
+    expect(String((await response.json()).cod)).toBe('404');
+  });
+});
