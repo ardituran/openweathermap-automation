@@ -41,7 +41,7 @@ test.describe('Current weather API, live @live', () => {
 
   test('@live an unknown city returns 404', async ({ request }) => {
     const response = await request.get(ENDPOINT, {
-      params: { q: 'Atlantis', appid: API_KEY },
+      params: { q: 'Qwertyuiopville', appid: API_KEY },
     });
     expect(response.status()).toBe(404);
     expect(String((await response.json()).cod)).toBe('404');

@@ -47,7 +47,7 @@ Live suite, `npm run test:live`. Needs `OPENWEATHER_API_KEY`. Skipped, with a re
 ## Test data
 
 - Cities used: London (GB) and Jakarta (ID), both stable for years.
-- Unknown city: Atlantis. Chosen because it must not resolve.
+- Unknown city: `Qwertyuiopville`. The first name used here was Atlantis, and the live run proved it wrong: OpenWeatherMap resolved it to real places with that name, so the case got 200 instead of 404. A nonsense name cannot be resolved by accident.
 - The stub key is `stub-key`, set through `API_STUB_KEY`, and has no value outside the stub.
 - The real key is read from `OPENWEATHER_API_KEY` and never written to a file. `.env` is ignored by git.
 
@@ -65,3 +65,10 @@ Live suite, `npm run test:live`. Needs `OPENWEATHER_API_KEY`. Skipped, with a re
 ## Known limitation
 
 A freshly created OpenWeatherMap key can take up to two hours to activate. A 401 on the first live run usually means the key is not active yet. The live suite reports it as a plain 401, because that is what the service says.
+
+## Run history worth keeping
+
+| Date | Finding |
+| --- | --- |
+| 2026-12-16 | The first live run of the API suite returned 401 for the valid key five minutes after the secret was saved. Two hours later the same case returned 200, so the key needed time to activate, not a fix. |
+| 2026-12-16 | The same live run then failed on the unknown city case: Atlantis returned 200 because it resolves to real places with that name. The data was wrong, not the code. Replaced with `Qwertyuiopville`. |
