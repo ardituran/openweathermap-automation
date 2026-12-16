@@ -46,4 +46,18 @@ test.describe('Current weather API, live @live', () => {
     expect(response.status()).toBe(404);
     expect(String((await response.json()).cod)).toBe('404');
   });
+
+  test('@live a normal request answers within 2 seconds', async ({ request }) => {
+    // Deliberately loose. The point is to catch a badly degraded response, not
+    // to police milliseconds on a shared public API. A tight bound here would
+    // make the nightly flaky, and a flaky nightly gets ignored within a week.
+    const started = Date.now();
+    const response = await request.get(ENDPOINT, {
+      params: { q: 'London', units: 'metric', appid: API_KEY },
+    });
+    const elapsed = Date.now() - started;
+
+    expect(response.status()).toBe(200);
+    expect(elapsed, `took ${elapsed} ms, budget is 2000 ms`).toBeLessThan(2000);
+  });
 });

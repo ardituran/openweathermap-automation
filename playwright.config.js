@@ -23,7 +23,15 @@ module.exports = defineConfig({
   // Both suites are small and the targets are local. One worker keeps the run
   // predictable on small machines; raise it with PW_WORKERS on a bigger runner.
   workers: Number(process.env.PW_WORKERS) || 1,
-  reporter: [['list'], ['html', { open: 'never' }]],
+  // Local runs get a readable list plus HTML. CI adds JUnit, so a failure shows
+  // up next to the code that caused it instead of only inside a log.
+  reporter: process.env.CI
+    ? [
+        ['list'],
+        ['html', { open: 'never' }],
+        ['junit', { outputFile: 'test-results/junit.xml' }],
+      ]
+    : [['list'], ['html', { open: 'never' }]],
   use: {
     headless: true,
     screenshot: 'only-on-failure',
@@ -55,7 +63,12 @@ module.exports = defineConfig({
       use: { ...devices['Desktop Chrome'], baseURL: 'https://openweathermap.org' },
     },
   ],
-  webServer: [
+  // The mutation checker starts the servers itself and passes PW_OWN_SERVERS,
+  // because it needs the same two servers across several separate Playwright
+  // runs and cannot let Playwright tear them down between them.
+  webServer: process.env.PW_OWN_SERVERS
+    ? undefined
+    : [
     {
       command: 'node tools/serve-fixture.js',
       url: `${FIXTURE_URL}/api`,
