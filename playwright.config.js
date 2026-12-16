@@ -2,15 +2,17 @@
 const { defineConfig, devices } = require('@playwright/test');
 
 /**
- * Two suites, two targets.
+ * Three targets, one config.
  *
- * ui-local  : deterministic. Runs against tests/ui/fixture through tools/serve-fixture.js.
- * live      : smoke only, tagged @live. Runs against openweathermap.org on demand.
+ * ui-desktop / ui-mobile : deterministic UI checks against tests/ui/fixture.
+ * api-stub               : API contract checks against tools/serve-api-stub.js.
+ * live                   : smoke only, tagged @live, run on demand.
  *
- * `npm test` runs the fixture suite twice, desktop and mobile. It must stay green
- * without network access. `npm run test:live` runs the live smoke suite.
+ * `npm test` runs the first three and must stay green without network access.
+ * `npm run test:live` runs the live projects.
  */
 const FIXTURE_URL = 'http://127.0.0.1:8080';
+const STUB_API_URL = 'http://127.0.0.1:8081';
 
 module.exports = defineConfig({
   timeout: 30 * 1000,
@@ -18,10 +20,10 @@ module.exports = defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  // The fixture suite is tiny and the target is local. One worker keeps the run
+  // Both suites are small and the targets are local. One worker keeps the run
   // predictable on small machines; raise it with PW_WORKERS on a bigger runner.
   workers: Number(process.env.PW_WORKERS) || 1,
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list'], ['html', { open: 'never' }]],
+  reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     headless: true,
     screenshot: 'only-on-failure',
@@ -41,17 +43,32 @@ module.exports = defineConfig({
       use: { ...devices['Pixel 5'], baseURL: FIXTURE_URL },
     },
     {
+      name: 'api-stub',
+      testDir: './tests/api',
+      testIgnore: '**/live/**',
+      use: { baseURL: STUB_API_URL },
+    },
+    {
       name: 'live',
-      testDir: './tests/live',
+      testDir: './tests',
       grep: /@live/,
       use: { ...devices['Desktop Chrome'], baseURL: 'https://openweathermap.org' },
     },
   ],
-  webServer: {
-    command: 'node tools/serve-fixture.js',
-    url: `${FIXTURE_URL}/api`,
-    reuseExistingServer: !process.env.CI,
-    stdout: 'ignore',
-    stderr: 'pipe',
-  },
+  webServer: [
+    {
+      command: 'node tools/serve-fixture.js',
+      url: `${FIXTURE_URL}/api`,
+      reuseExistingServer: !process.env.CI,
+      stdout: 'ignore',
+      stderr: 'pipe',
+    },
+    {
+      command: 'node tools/serve-api-stub.js',
+      url: `${STUB_API_URL}/data/2.5/weather?q=London&appid=stub-key`,
+      reuseExistingServer: !process.env.CI,
+      stdout: 'ignore',
+      stderr: 'pipe',
+    },
+  ],
 });
