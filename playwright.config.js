@@ -2,73 +2,56 @@
 const { defineConfig, devices } = require('@playwright/test');
 
 /**
- * Playwright configuration for OpenWeatherMap automation
+ * Two suites, two targets.
+ *
+ * ui-local  : deterministic. Runs against tests/ui/fixture through tools/serve-fixture.js.
+ * live      : smoke only, tagged @live. Runs against openweathermap.org on demand.
+ *
+ * `npm test` runs the fixture suite twice, desktop and mobile. It must stay green
+ * without network access. `npm run test:live` runs the live smoke suite.
  */
+const FIXTURE_URL = 'http://127.0.0.1:8080';
+
 module.exports = defineConfig({
-  testDir: './tests',
-  
-  // Timeout settings - keeping it simple
-  timeout: 30 * 1000, // 30 seconds per test
-  expect: {
-    timeout: 5000 // 5 seconds for assertions
-  },
-
-  // Test execution settings
-  fullyParallel: true, // Run tests in parallel
-  forbidOnly: !!process.env.CI, // Fail CI if test.only is left
-  retries: process.env.CI ? 2 : 0, // Retry on CI, not locally
-  workers: process.env.CI ? 1 : undefined, // 1 worker on CI, auto locally
-  
-  // Reporter configuration
-  reporter: [
-    ['html'],
-    ['list']
-  ],
-
-  // Shared settings for all tests
+  timeout: 30 * 1000,
+  expect: { timeout: 5000 },
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 0,
+  // The fixture suite is tiny and the target is local. One worker keeps the run
+  // predictable on small machines; raise it with PW_WORKERS on a bigger runner.
+  workers: Number(process.env.PW_WORKERS) || 1,
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list'], ['html', { open: 'never' }]],
   use: {
-    // Base URL for navigation
-    baseURL: 'https://openweathermap.org',
-    
-    // Browser settings
     headless: true,
-    viewport: { width: 1280, height: 720 },
-    
-    // Capture screenshot on failure
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
-    
-    // Trace on first retry
     trace: 'on-first-retry',
-    
-    // Timeout for actions
-    actionTimeout: 10000, // 10 seconds
+    actionTimeout: 10000,
   },
-
-  // Configure projects for different browsers
   projects: [
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      name: 'ui-desktop',
+      testDir: './tests/ui',
+      use: { ...devices['Desktop Chrome'], baseURL: FIXTURE_URL },
     },
-
-    // Uncomment to test on other browsers
-    // {
-    //   name: 'firefox',
-    //   use: { ...devices['Desktop Firefox'] },
-    // },
-
-    // Mobile testing
     {
-      name: 'Mobile Chrome',
-      use: { ...devices['iPhone SE'] },
+      name: 'ui-mobile',
+      testDir: './tests/ui',
+      use: { ...devices['Pixel 5'], baseURL: FIXTURE_URL },
+    },
+    {
+      name: 'live',
+      testDir: './tests/live',
+      grep: /@live/,
+      use: { ...devices['Desktop Chrome'], baseURL: 'https://openweathermap.org' },
     },
   ],
-
-  // Run local dev server before tests (if needed)
-  // webServer: {
-  //   command: 'npm run start',
-  //   url: 'http://127.0.0.1:3000',
-  //   reuseExistingServer: !process.env.CI,
-  // },
+  webServer: {
+    command: 'node tools/serve-fixture.js',
+    url: `${FIXTURE_URL}/api`,
+    reuseExistingServer: !process.env.CI,
+    stdout: 'ignore',
+    stderr: 'pipe',
+  },
 });
