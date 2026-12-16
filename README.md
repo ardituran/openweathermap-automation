@@ -1,6 +1,8 @@
 # OpenWeatherMap Automation
 
-Test automation for the OpenWeatherMap API page, written with Playwright and JavaScript. This repository is a QA automation portfolio piece: it covers scenario design, a Page Object Model, a deterministic suite that runs offline, and a separate smoke suite for the live site.
+[![CI](https://github.com/ardituran/openweathermap-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/ardituran/openweathermap-automation/actions/workflows/ci.yml)
+
+Test automation for the OpenWeatherMap API page, written with Playwright and JavaScript. This repository is a QA automation portfolio piece: it covers scenario design, a Page Object Model, a deterministic suite that runs offline, a separate smoke suite for the live site, an API contract suite, and continuous integration.
 
 ## About this project
 
@@ -75,6 +77,9 @@ openweathermap-automation/
 │   └── check-no-secrets.sh        # credential scanner, also run by the pre-commit hook
 ├── docs/
 │   └── api-test-plan.md           # scope, cases, data, and out of scope decisions
+├── .github/workflows/
+│   ├── ci.yml                     # static checks plus the offline suites, Node 20 and 22
+│   └── nightly-live.yml           # live suites at 01.00 WIB, or on demand
 ├── .githooks/pre-commit           # runs the scanner on staged changes
 ├── playwright.config.js           # three local projects, one live project
 ├── package.json
@@ -143,6 +148,51 @@ git config core.hooksPath .githooks
 
 After that, every commit runs `tools/check-no-secrets.sh --staged` and is blocked when a finding appears. The scanner exits 0 when the tree is clean and 1 when there is at least one finding. Run it over the whole tree with `npm run check:secrets`.
 
+## Continuous integration
+
+Two workflows, with different jobs.
+
+`ci.yml` runs on every push to `main` and on every pull request:
+
+| Job | What it does |
+| --- | --- |
+| Static checks | `node --check` on every JavaScript file, then `tools/check-no-secrets.sh --all` |
+| Test, Node 20 and 22 | `npm ci`, install Chromium, `npm test`, upload the HTML report as an artifact for 7 days |
+
+Both suites in `npm test` are offline, so this workflow needs no secrets and no network access beyond npm and the browser download.
+
+`nightly-live.yml` runs at 18:00 UTC, which is 01:00 WIB, and can also be started by hand from the Actions tab. It runs `npm run test:live` and keeps the report for 14 days.
+
+Reading a failure:
+
+1. Open the failing run in the Actions tab.
+2. Download the `playwright-report` artifact for that Node version.
+3. Unzip it and open `index.html`. Traces, screenshots, and videos are inside.
+4. To reproduce locally, run the same command from the job log with the same Node version.
+
+### Adding the API key as a secret
+
+The nightly workflow reads `OPENWEATHER_API_KEY` from repository secrets. Without it, the three live API cases are skipped and the live UI smoke cases still run.
+
+Through the browser:
+
+1. Open the repository on GitHub, then **Settings**.
+2. In the left sidebar, **Secrets and variables**, then **Actions**.
+3. Click **New repository secret**.
+4. Name it `OPENWEATHER_API_KEY` and paste the key as the value.
+5. Click **Add secret**.
+
+Through the web address, once you are signed in: `https://github.com/ardituran/openweathermap-automation/settings/secrets/actions`.
+
+Through the `gh` command line:
+
+```bash
+gh secret set OPENWEATHER_API_KEY --repo ardituran/openweathermap-automation
+# paste the key when prompted, or pipe it with --body
+```
+
+GitHub never shows a secret value again after it is saved. It only shows the name and the last update time, so the way to confirm the key works is to run the nightly workflow by hand and read the result.
+
 ## Sample test report
 
 Real runs on 2026-12-15, Node 24.22.3, Playwright 1.66.0, single worker. Output trimmed, test names kept.
@@ -187,7 +237,8 @@ Main settings in `playwright.config.js`:
 - The API contract suite runs against a stub, so it proves the suite can tell a correct response from a wrong one. It does not prove the provider behaves that way today. The three live API cases cover the part where the stub could be lying, and they need `OPENWEATHER_API_KEY`.
 - There is no key in this repository and none in git history. The live API cases skip without one.
 - Real rate limit exhaustion is not tested. It needs a paid plan or a long loop against a shared key, and the 429 path is asserted on the stub instead. The full scope decision is in `docs/api-test-plan.md`.
-- No continuous integration workflow exists yet. The suites are run locally.
+- `ci.yml` and `nightly-live.yml` wait for a push before they run. The nightly report after the first scheduled run is the real proof that the cron entry works, and there was no scheduled run before this file existed.
+- The nightly workflow degrades instead of failing when `OPENWEATHER_API_KEY` is missing: it skips the three live API cases and stays green on the UI smoke cases. A green nightly run therefore does not prove the API key works. Read the skip count in the log.
 
 ## AI disclosure
 
