@@ -47,7 +47,7 @@ test.describe('Current weather API, stub contract', () => {
   });
 
   test('an unknown city returns 404, not an empty 200', async ({ request }) => {
-    const response = await request.get(ENDPOINT, { params: { q: 'Atlantis', appid: KEY } });
+    const response = await request.get(ENDPOINT, { params: { q: 'Qwertyuiopville', appid: KEY } });
     expect(response.status()).toBe(404);
 
     const body = await response.json();
