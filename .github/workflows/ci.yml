@@ -32,6 +32,9 @@ jobs:
       - name: Scan tracked files for credentials
         run: bash tools/check-no-secrets.sh --all
 
+      - name: Reject patterns the suite decided against
+        run: bash tools/check-test-patterns.sh
+
   test:
     name: Test, Node ${{ matrix.node }}
     runs-on: ubuntu-24.04
@@ -63,3 +66,55 @@ jobs:
           path: playwright-report/
           retention-days: 7
           if-no-files-found: warn
+
+      - name: Upload the JUnit results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-node${{ matrix.node }}
+          path: test-results/junit.xml
+          retention-days: 7
+          if-no-files-found: warn
+
+  stability:
+    # Runs the offline suites three times in a row. Cheap insurance against a
+    # test that passes once by luck, which is the kind of flake nobody notices
+    # until it lands on someone else's pull request.
+    name: Stability, 3 repeats
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Repeat the offline suites
+        run: npm run test:stability
+
+  mutation:
+    # Proves the assertions still assert. One fixture value and one stub
+    # behaviour are broken on purpose; the suite has to go red both times.
+    name: Mutation check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Break the suite on purpose and expect red
+        run: npm run check:mutation

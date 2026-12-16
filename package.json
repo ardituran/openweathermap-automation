@@ -12,6 +12,9 @@
     "test:report": "playwright show-report",
     "serve:fixture": "node tools/serve-fixture.js",
     "check:secrets": "bash tools/check-no-secrets.sh",
+    "check:patterns": "bash tools/check-test-patterns.sh",
+    "check:mutation": "node tools/check-tests-catch.js",
+    "test:stability": "playwright test --project=ui-desktop --project=api-stub --repeat-each=3",
     "check:secrets:staged": "bash tools/check-no-secrets.sh --staged",
     "test:api": "playwright test --project=api-stub",
     "serve:api-stub": "node tools/serve-api-stub.js"
@@ -28,6 +31,7 @@
     "node": ">=18"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.40.0",
     "ajv": "^8.20.0"
   }
