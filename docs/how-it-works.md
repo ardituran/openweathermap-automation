@@ -20,7 +20,7 @@ Plain JavaScript on Node. No TypeScript, no Babel, no bundler, no test framework
 | Local servers | Node's built-in `http` module | The fixture server and the API stub are about 40 and 120 lines. Pulling in Express for that would be more moving parts, not fewer. |
 | Fixture page | Plain HTML and CSS | One file, no framework, no build. It just has to look like the real page's shape. |
 | Secret scanning | Bash (`tools/check-no-secrets.sh`) | Runs before commit and in CI. Plain grep patterns, no external tool to install. |
-| CI | GitHub Actions on `ubuntu-24.04`, Node 20 and 22 | Runs the offline suites on every push and PR, plus a nightly job for the live checks. |
+| CI | GitHub Actions on `ubuntu-24.04`, Node 20 and 22 | Runs the offline suites on every push and PR, a nightly job for the live checks at 22.00 WIB, and a watcher that goes red when a night is missed. |
 
 No database, no API client library, no reporting service. The whole dependency list is two packages, and that's deliberate: every dependency is something you have to explain later.
 
@@ -195,6 +195,8 @@ The response-time budget in the live suite is 2000 ms, which is loose on purpose
 - One page, one endpoint. It's a sample of how to build a suite, not a full product suite.
 - No auth flow, no rate-limit recovery strategy, no load testing.
 - A green nightly proves the key works, not that every API case ran. Read the skipped count, not just the colour.
+- A scheduled workflow cannot notice its own absence, so `nightly-watch.yml` checks the age of the newest nightly run and fails past 26 hours. It cannot report a dead scheduler: if GitHub drops cron entirely, the watcher is queued away too.
+- The first scheduled night started 5 hours 41 minutes late. That is why the slot is 22.00 WIB and not 01.00 WIB.
 - One worker by default, so it stays predictable on a single-core box. Bump it with `PW_WORKERS` on a bigger runner.
 - The accessibility check covers the fixture, not the real page. Nothing here measures the real page's accessibility.
 - One stability run reported a flaky UI case while the guardrails were being added. Eleven later repeats did not reproduce it, and the cause was never identified. The stability job exists because of runs like that one.

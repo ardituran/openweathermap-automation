@@ -20,7 +20,7 @@ JavaScript biasa di atas Node. Gak ada TypeScript, gak ada Babel, gak ada bundle
 | Server lokal | Modul `http` bawaan Node | Server fixture dan API stub cuma sekitar 40 dan 120 baris. Nambah Express buat itu malah nambah bagian yang harus diurus. |
 | Halaman fixture | HTML dan CSS biasa | Satu file, tanpa framework, tanpa build. Tugasnya cuma niru bentuk halaman asli. |
 | Pemindai credential | Bash (`tools/check-no-secrets.sh`) | Jalan sebelum commit dan di CI. Pola grep biasa, gak perlu pasang tool tambahan. |
-| CI | GitHub Actions di `ubuntu-24.04`, Node 20 dan 22 | Ngejalanin suite offline tiap push dan PR, plus job nightly buat cek live. |
+| CI | GitHub Actions di `ubuntu-24.04`, Node 20 dan 22 | Ngejalanin suite offline tiap push dan PR, job nightly buat cek live jam 22.00 WIB, plus pengawas yang jadi merah kalau ada malam yang kelewat. |
 
 Gak ada database, gak ada API client library, gak ada layanan reporting. Total dependency cuma dua paket, dan itu disengaja: tiap dependency itu satu hal lagi yang harus kamu jelasin nanti.
 
@@ -195,6 +195,8 @@ Budget response time di suite live itu 2000 ms, sengaja longgar. Angka ketat di 
 - Satu halaman, satu endpoint. Ini contoh cara bangun suite, bukan suite lengkap satu produk.
 - Gak ada alur autentikasi, gak ada strategi pulih dari rate limit, gak ada load testing.
 - Nightly hijau cuma membuktikan key-nya hidup, bukan membuktikan semua test API jalan. Baca jumlah yang di-skip, jangan cuma warnanya.
+- Workflow terjadwal gak bisa sadar kalau dirinya gak jalan, jadi `nightly-watch.yml` ngukur umur run nightly terakhir dan gagal kalau lewat 26 jam. Yang gak bisa dia lakuin: melaporkan scheduler yang mati. Kalau GitHub bener-bener gak jalanin cron, pengawasnya juga ikut antre.
+- Nightly terjadwal pertama telat 5 jam 41 menit. Itu sebabnya slot-nya jam 22.00 WIB, bukan 01.00 WIB.
 - Satu worker secara bawaan, biar tetap kebaca di mesin satu core. Naikin pakai `PW_WORKERS` di runner yang lebih besar.
 - Accessibility check cuma nyakup fixture, bukan halaman asli. Gak ada yang ngukur aksesibilitas halaman asli di sini.
 - Satu run stability sempat melaporkan satu test UI flaky pas pembatas ini lagi dipasang. Sebelas pengulangan setelahnya gak memunculkan lagi, dan penyebabnya gak pernah ketemu. Job stability ada justru karena run kayak gitu.
