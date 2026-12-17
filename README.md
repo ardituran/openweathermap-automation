@@ -87,7 +87,8 @@ openweathermap-automation/
 │   └── cara-kerja.md              # plain language guide, Bahasa Indonesia
 ├── .github/workflows/
 │   ├── ci.yml                     # static checks plus the offline suites, Node 20 and 22
-│   └── nightly-live.yml           # live suites at 01.00 WIB, or on demand
+│   ├── nightly-live.yml           # live suites at 22.00 WIB, or on demand
+│   └── nightly-watch.yml          # fails when the last nightly run is over 26 hours old
 ├── .githooks/pre-commit           # runs the scanner on staged changes
 ├── playwright.config.js           # three local projects, one live project
 ├── package.json
@@ -176,7 +177,9 @@ Two workflows, with different jobs.
 
 Every suite in `npm test` is offline, so this workflow needs no secrets and no network access beyond npm and the browser download.
 
-`nightly-live.yml` runs at 18:00 UTC, which is 01:00 WIB, and can also be started by hand from the Actions tab. It runs `npm run test:live` and keeps the report for 14 days.
+`nightly-live.yml` runs at 15:00 UTC, which is 22:00 WIB, and can also be started by hand from the Actions tab. It runs `npm run test:live` and keeps the report for 14 days.
+
+`nightly-watch.yml` runs at 02:00 UTC, which is 09:00 WIB. It looks up the newest run of `nightly-live.yml` and goes red when that run is older than 26 hours. A scheduled workflow cannot notice its own absence, so this is the observer that turns a missing night into a visible failure instead of silence. What it cannot do is report a dead scheduler: if GitHub drops cron entirely, the watcher is queued away with everything else.
 
 Reading a failure:
 
@@ -256,6 +259,7 @@ Main settings in `playwright.config.js`:
 - There is no key in this repository and none in git history. The live API cases skip without one.
 - Real rate limit exhaustion is not tested. It needs a paid plan or a long loop against a shared key, and the 429 path is asserted on the stub instead. The full scope decision is in `docs/api-test-plan.md`.
 - `ci.yml` and `nightly-live.yml` wait for a push before they run. The nightly report after the first scheduled run is the real proof that the cron entry works, and there was no scheduled run before this file existed.
+- The first scheduled nightly run started 5 hours 41 minutes after its target time, 23:41 UTC instead of 18:00 UTC. The slot was moved to 15:00 UTC so a queue that long still lands at night, and `nightly-watch.yml` now fails when a night is missed instead of leaving it invisible.
 - The nightly workflow degrades instead of failing when `OPENWEATHER_API_KEY` is missing: it skips the four live API cases and stays green on the UI smoke cases. A green nightly run therefore does not prove the API key works. Read the skip count in the log.
 - The accessibility check runs on the fixture, not on the live page. A rule that fails on someone else's page cannot be fixed here, so it would only become noise. Nothing in this repository measures the accessibility of the real site.
 - The response time budget in the live API suite is 2000 ms, deliberately loose. It is there to catch a dependency that went badly slow, not to measure normal speed. A tighter bound would make the nightly flaky.

@@ -1,0 +1,91 @@
+name: Nightly freshness check
+
+# A scheduled workflow cannot notice its own absence. If the cron in
+# nightly-live.yml never fires, nothing in that run exists to turn red, and the
+# silence looks the same as "all good".
+#
+# This workflow is the missing observer. It runs on its own schedule, looks at
+# the newest run of nightly-live.yml, and fails when that run is older than 26
+# hours. Two hours of slack on top of a daily schedule, so a normal delay does
+# not trip it.
+#
+# What it cannot do: report a broken scheduler. If GitHub drops cron entirely,
+# this workflow is queued away too. It covers a missed or badly delayed night,
+# not a dead platform.
+
+on:
+  schedule:
+    # 02:00 UTC is 09:00 WIB, after the nightly slot at 22:00 WIB has had time
+    # to run even if it is queued for a few hours.
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      age_override_hours:
+        description: 'Test the guard: pretend the newest nightly run is this many hours old'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  freshness:
+    name: Newest nightly run is less than 26 hours old
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Read the newest run of the nightly workflow
+        id: latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          created=$(gh api \
+            "repos/${GITHUB_REPOSITORY}/actions/workflows/nightly-live.yml/runs?per_page=1" \
+            --jq '.workflow_runs[0].created_at // empty')
+
+          if [ -z "$created" ]; then
+            echo "::error::No run of nightly-live.yml was ever recorded. The scheduled workflow has never executed."
+            exit 1
+          fi
+
+          echo "newest_run_created=$created" >> "$GITHUB_OUTPUT"
+          echo "Newest nightly run started at $created (UTC)."
+
+      - name: Compare its age against the limit
+        env:
+          CREATED: ${{ steps.latest.outputs.newest_run_created }}
+          OVERRIDE: ${{ inputs.age_override_hours }}
+        run: |
+          set -euo pipefail
+          limit=26
+
+          # Arithmetic in Node because the runner's date parsing differs from
+          # machine to machine; Date.parse on an ISO stamp is unambiguous.
+          age_hours=$(node -e '
+            const created = process.env.CREATED;
+            const override = (process.env.OVERRIDE || "").trim();
+            if (override) {
+              console.log(Number(override));
+              process.exit(0);
+            }
+            const timestamp = Date.parse(created);
+            if (Number.isNaN(timestamp)) {
+              console.error("cannot parse " + created);
+              process.exit(2);
+            }
+            console.log(Math.floor((Date.now() - timestamp) / 3600000));
+          ')
+
+          if [ -n "${OVERRIDE:-}" ]; then
+            echo "Simulated age: ${age_hours} hours. This run tests the guard itself."
+          else
+            echo "Age of the newest nightly run: ${age_hours} hours, limit is ${limit}."
+          fi
+
+          if [ "$age_hours" -ge "$limit" ]; then
+            echo "::error::The newest nightly run is ${age_hours} hours old, limit is ${limit}. The nightly schedule is missing or badly delayed."
+            exit 1
+          fi
+
+          echo "OK: newest nightly run is ${age_hours} hours old."

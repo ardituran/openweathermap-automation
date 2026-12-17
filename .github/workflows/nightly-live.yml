@@ -2,9 +2,14 @@ name: Nightly live
 
 on:
   schedule:
-    # 18:00 UTC is 01:00 WIB the next day. Nightly, not on every push, because
+    # 15:00 UTC is 22:00 WIB the same day. Nightly, not on every push, because
     # these cases depend on a third party site and a real API key.
-    - cron: '0 18 * * *'
+    #
+    # This sits at 22:00 WIB instead of 01:00 WIB on purpose. The first scheduled
+    # run of this workflow started 5 hours 41 minutes after its target time, so
+    # the earlier slot landed at 06:41 WIB and was not a night run any more.
+    # GitHub can queue cron jobs; the slot is chosen to absorb that.
+    - cron: '0 15 * * *'
   workflow_dispatch:
 
 concurrency:
