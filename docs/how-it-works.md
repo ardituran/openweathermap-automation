@@ -14,8 +14,8 @@ Plain JavaScript on Node. No TypeScript, no Babel, no bundler, no test framework
 
 | Piece | What's used | Why |
 | --- | --- | --- |
-| Language | JavaScript, CommonJS (`require`) | No build step, so what you read is what runs. Node 18 or newer. |
-| Test runner | Playwright Test 1.57 | Gives a browser, an HTTP request client, projects, retries, and an HTML report in one dependency. |
+| Language | JavaScript, CommonJS (`require`) | No build step, so what you read is what runs. Node 20 or newer. |
+| Test runner | Playwright Test 1.66 | Gives a browser, an HTTP request client, projects, retries, and an HTML report in one dependency. |
 | Schema validation | ajv 8.20 | Checks that a response body matches a JSON schema, which is the core of the contract layer. |
 | Local servers | Node's built-in `http` module | The fixture server and the API stub are about 40 and 190 lines. Pulling in Express for that would be more moving parts, not fewer. |
 | Fixture page | Plain HTML and CSS | One file, no framework, no build. It just has to look like the real page's shape. |
@@ -84,7 +84,7 @@ Without `OPENWEATHER_API_KEY` in the environment, the six API smoke checks skip 
 
 ## Running it
 
-You need Node 18 or newer. Then:
+You need Node 20 or newer, because Playwright 1.66 requires it. Then:
 
 ```bash
 git clone https://github.com/ardituran/openweathermap-automation.git

@@ -14,8 +14,8 @@ JavaScript biasa di atas Node. Gak ada TypeScript, gak ada Babel, gak ada bundle
 
 | Bagian | Pakai apa | Kenapa |
 | --- | --- | --- |
-| Bahasa | JavaScript, CommonJS (`require`) | Gak ada build step, jadi yang kamu baca itu yang jalan. Butuh Node 18 atau lebih baru. |
-| Test runner | Playwright Test 1.57 | Sekali pasang dapat browser, HTTP request client, project, retry, dan HTML report. |
+| Bahasa | JavaScript, CommonJS (`require`) | Gak ada build step, jadi yang kamu baca itu yang jalan. Butuh Node 20 atau lebih baru. |
+| Test runner | Playwright Test 1.66 | Sekali pasang dapat browser, HTTP request client, project, retry, dan HTML report. |
 | Validasi schema | ajv 8.20 | Buat mastiin body response sesuai schema JSON, dan itu inti dari lapisan contract. |
 | Server lokal | Modul `http` bawaan Node | Server fixture dan API stub cuma sekitar 40 dan 190 baris. Nambah Express buat itu malah nambah bagian yang harus diurus. |
 | Halaman fixture | HTML dan CSS biasa | Satu file, tanpa framework, tanpa build. Tugasnya cuma niru bentuk halaman asli. |
@@ -84,7 +84,7 @@ Kalau `OPENWEATHER_API_KEY` gak ada di environment, enam test API itu di-skip de
 
 ## Cara jalaninnya
 
-Butuh Node 18 atau lebih baru. Habis itu:
+Butuh Node 20 atau lebih baru, karena Playwright 1.66 minta itu. Habis itu:
 
 ```bash
 git clone https://github.com/ardituran/openweathermap-automation.git

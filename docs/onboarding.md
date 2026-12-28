@@ -8,7 +8,7 @@ If you only have five minutes, run the four setup commands in the next section. 
 
 | Item | Version | Notes |
 | --- | --- | --- |
-| Node.js | 18 or higher | `node -v` is the check. Node 20 and 22 are what CI uses. |
+| Node.js | 20 or higher | `node -v` is the check. Playwright 1.66 needs 20. CI uses 20 and 22. |
 | npm | Comes with Node | Used for `npm ci` and the scripts. |
 | git | Any recent version | To clone. |
 | Chromium | Installed by Playwright | One download, about 170 MB. |
@@ -39,7 +39,7 @@ Installs the three dev dependencies. Last lines look like `added 3 packages, and
 npx playwright install chromium
 ```
 
-Downloads Chromium and the headless shell. It prints progress bars, then stops. On Playwright 1.57 it fetched Chromium 143 and Chromium Headless Shell 143. If you have run another Playwright project on this machine before, this step may finish in a second.
+Downloads Chromium and the headless shell. It prints progress bars, then stops. On Playwright 1.66 it fetches Chromium 161 and Chrome Headless Shell 161. If you have run another Playwright project on this machine before, this step may finish in a second.
 
 ```bash
 npm test
@@ -95,7 +95,7 @@ You are either outside the repository folder or you never ran `npm ci` in it. Ch
 
 ### 4. `npm ci` refuses to run on an old Node
 
-Older Node prints `EBADENGINE` or asks you to upgrade. The package sets `engines.node >= 18`. Install Node 18 or newer, and if you switch versions with a version manager, rerun `npm ci` afterwards.
+Older Node prints `EBADENGINE` or asks you to upgrade. The package sets `engines.node >= 20`. Install Node 20 or newer, and if you switch versions with a version manager, rerun `npm ci` afterwards.
 
 ### 5. A live API call answers 401 with a key you know is right
 

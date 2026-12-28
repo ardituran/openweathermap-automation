@@ -61,7 +61,7 @@ The live API suite in `tests/api/live/live.spec.js` repeats the cases worth conf
 - Playwright Test (`@playwright/test` version 1.40 and up), including its built in API request client
 - `ajv` for JSON schema validation of API responses
 - `@axe-core/playwright` for the accessibility check on the fixture page
-- JavaScript (Node.js 18 or higher)
+- JavaScript (Node.js 20 or higher, because Playwright 1.66 needs it)
 - Page Object Model in `pages/APIPage.js`
 - Two dependency free local servers: `tools/serve-fixture.js` for the UI fixture and `tools/serve-api-stub.js` for the API contract, both started by Playwright's `webServer` option
 
@@ -128,7 +128,7 @@ What each part does:
 
 ## Getting started
 
-Prerequisites: Node.js 18 or higher and npm. First time here? `docs/onboarding.md` walks the same steps with expected output, common errors, and a path for junior, mid, and senior levels.
+Prerequisites: Node.js 20 or higher and npm. First time here? `docs/onboarding.md` walks the same steps with expected output, common errors, and a path for junior, mid, and senior levels.
 
 ```bash
 git clone <this repository>
@@ -235,7 +235,7 @@ GitHub never shows a secret value again after it is saved. It only shows the nam
 
 ## Sample test report
 
-Real runs on 2026-12-28, Node 24.22.3, Playwright 1.57.0, single worker. Output trimmed, test names kept.
+Real runs on 2026-12-28, Node 24.22.3, Playwright 1.57.0, single worker. Output trimmed, test names kept. After the Dependabot bump to Playwright 1.66.1 the same 34 checks stayed green on CI; the sample below is from the 1.57.0 run.
 
 ```bash
 $ npm test
