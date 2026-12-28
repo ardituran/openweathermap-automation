@@ -34,13 +34,13 @@ That question is the whole reason for the split. Most checks run against local f
 
 ```
                  ┌──────────────────────────────┐
-                 │  npm test  (offline, 31)     │
+                 │  npm test  (offline, 34)     │
                  │  green with no network       │
                  └──────────────┬───────────────┘
            ┌────────────────────┴────────────────────┐
            │                                         │
 ┌──────────▼───────────┐              ┌──────────────▼─────────────┐
-│ UI, 8 checks         │              │ API contract, 15 checks    │
+│ UI, 8 checks         │              │ API contract, 18 checks    │
 │ fake page on :8080   │              │ fake API on :8081          │
 │ tests/ui/fixture     │              │ tools/serve-api-stub.js    │
 └──────────────────────┘              └────────────────────────────┘
@@ -97,7 +97,7 @@ And after that:
 
 | Command | What it runs | Network? | Key? |
 | --- | --- | --- | --- |
-| `npm test` | UI desktop, UI mobile, API contract for two endpoints, accessibility, visual. 31 checks, 29 of them on a laptop because the visual check only runs on CI. | No | No |
+| `npm test` | UI desktop, UI mobile, API contract for two endpoints, accessibility, visual. 34 checks, 32 of them on a laptop because the visual check only runs on CI. | No | No |
 | `npm run test:live` | The nine `@live` smoke checks. | Yes | For 6 of them |
 | `npm run check:patterns` | Fails if a banned pattern came back. | No | No |
 | `npm run check:mutation` | Breaks things on purpose, expects red. | No | No |
@@ -207,5 +207,5 @@ The visual baseline is rendered on the ubuntu-24.04 CI runner, so the case runs 
 - The first scheduled night started 5 hours 41 minutes late. That is why the slot is 22.00 WIB and not 01.00 WIB.
 - One worker by default, so it stays predictable on a single-core box. Bump it with `PW_WORKERS` on a bigger runner.
 - The accessibility check covers the fixture, not the real page. Nothing here measures the real page's accessibility.
-- The visual baseline is rendered on the CI image, so the visual case runs on CI only. Locally it skips with a reason, because font metrics differ between machines and a CI baseline would fail on a laptop for no useful cause.
+- The visual baseline is rendered on the CI image, so the visual case runs on CI only. Locally it skips with a reason, because font metrics differ between machines and a CI baseline would fail on a laptop for no useful cause. Refreshing it means pressing Run workflow on `update-baselines.yml` and committing the downloaded PNG files.
 - One stability run reported a flaky UI case while the guardrails were being added. Eleven later repeats did not reproduce it, and the cause was never identified. The stability job exists because of runs like that one. A second sighting on 2026-12-28 happened while the host load average was 98 on one CPU, and the same run also hit teardown timeouts, so slow hardware is the likely cause there, not a logic race. Still unproven.

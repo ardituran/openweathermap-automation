@@ -11,8 +11,9 @@ Scope: `GET https://api.openweathermap.org/data/2.5/weather` and `GET https://ap
 | 200 with a valid key and a known city | yes | both suites |
 | 401 for a missing key and for a wrong key | yes | stub table, live suite |
 | 404 for an unknown city and for an unknown path | yes | stub table, live suite |
-| 429 with `Retry-After` | yes, stub only | `tests/api/data/errorCases.json` |
-| 400 for coordinates outside the valid range | yes, stub only | `tests/api/data/errorCases.json` |
+| 429 with `Retry-After` | yes, stub only, both endpoints | `tests/api/data/errorCases.json` |
+| 400 for coordinates outside the valid range | yes, stub only, both endpoints | `tests/api/data/errorCases.json` |
+| `lat` and `lon` instead of a city name | yes, both endpoints | stub suites |
 | Unit conversion, `units=metric` | range check only | stub suites |
 | `cnt` limits the forecast list | yes | stub suite, one live case |
 | Rate limit behaviour under real load | no | see out of scope |
@@ -48,6 +49,7 @@ Forecast, positive cases.
 | API-F02 | slots in time order | every slot 3 hours apart |
 | API-F03 | `cnt=2` | 200, list cut to exactly two slots, `cnt` is 2 |
 | API-F04 | `units=metric` | 200, every slot falls inside the Celsius range |
+| API-F05 | `lat=51.5074`, `lon=-0.1278` | 200, city block is named Coordinate, coordinates echoed |
 
 Error cases live in one table, `tests/api/data/errorCases.json`, and run through `tests/api/error-cases.spec.js`. One row per case.
 
@@ -61,6 +63,8 @@ Error cases live in one table, `tests/api/data/errorCases.json`, and run through
 | API-09 | unknown path | weather path | 404 with an error body |
 | API-10 | no `appid` | forecast | 401 |
 | API-11 | unknown city | forecast | 404, `cod` 404, message says not found |
+| API-12 | `lat=999` | forecast | 400 |
+| API-13 | rate limited account | forecast | 429, `Retry-After: 60` |
 
 Live suite, `npm run test:live`. Needs `OPENWEATHER_API_KEY`. Skipped, with a reason, when the key is absent.
 
@@ -103,4 +107,4 @@ A freshly created OpenWeatherMap key can take up to two hours to activate. A 401
 | --- | --- |
 | 2026-12-16 | The first live run of the API suite returned 401 for the valid key five minutes after the secret was saved. Two hours later the same case returned 200, so the key needed time to activate, not a fix. |
 | 2026-12-16 | The same live run then failed on the unknown city case: Atlantis returned 200 because it resolves to real places with that name. The data was wrong, not the code. Replaced with `Qwertyuiopville`. |
-| 2026-12-28 | Forecast coverage added. The eight negative cases were moved from the spec into `tests/api/data/errorCases.json`, so one case is one row. |
+| 2026-12-28 | Forecast coverage added. The eight negative cases were moved from the spec into `tests/api/data/errorCases.json`, so one case is one row. Later the same day the table grew to ten rows and the forecast stub learned `lat` and `lon`, which closes the coordinate gap that was listed for senior review. |

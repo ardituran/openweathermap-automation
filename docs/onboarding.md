@@ -2,7 +2,7 @@
 
 This guide is for whoever opens this repository for the first time, whether that is a junior QA who has never run Playwright, a mid level QA who wants to add cases, or a senior who wants to judge whether the coverage is worth anything. You do not need to read the code first. Run it, then read.
 
-If you only have five minutes, run the four setup commands in the next section. If the last line says `29 passed, 2 skipped`, you are done with setup.
+If you only have five minutes, run the four setup commands in the next section. If the last line says `32 passed, 2 skipped`, you are done with setup.
 
 ## What you need
 
@@ -45,7 +45,7 @@ Downloads Chromium and the headless shell. It prints progress bars, then stops. 
 npm test
 ```
 
-The final line is `29 passed, 2 skipped`. On CI the same command reports `31 passed`, because the two visual checks only run there. The run starts two local servers by itself, on ports 8080 and 8081, so leave those ports free. Expect a couple of minutes on one core, less on a laptop with more.
+The final line is `32 passed, 2 skipped`. On CI the same command reports `34 passed`, because the two visual checks only run there. The run starts two local servers by itself, on ports 8080 and 8081, so leave those ports free. Expect a couple of minutes on one core, less on a laptop with more.
 
 Check the counts against this table if the number you see is different.
 
@@ -53,7 +53,7 @@ Check the counts against this table if the number you see is different.
 | --- | --- | --- |
 | `ui-desktop` | Fixture page checks, visual baseline, accessibility | 8 |
 | `ui-mobile` | The same eight on a Pixel 5 profile | 8 |
-| `api-stub` | Current weather, forecast, and the error table | 15 |
+| `api-stub` | Current weather, forecast, and the error table | 18 |
 | `live` (only with `npm run test:live`) | Smoke checks against the real site and API | 9 |
 
 When all four commands are done, open the report with `npm run test:report`. It serves the last HTML report at `http://localhost:9323`.
@@ -145,15 +145,15 @@ Pick the track that matches you. Each task has a completion check you can verify
 
 ### Junior: run it, then read it
 
-1. Do the setup section from a fresh clone. Completion: you saw `29 passed, 2 skipped` and can name the three projects that ran.
+1. Do the setup section from a fresh clone. Completion: you saw `32 passed, 2 skipped` and can name the three projects that ran.
 2. Open the report. Find one row from `tests/api/data/errorCases.json` by name, for example `a rate limited account returns 429 with a Retry-After header`. Completion: you can say what the case expects and which file writes that expectation.
-3. Make it red on purpose. Change `"expectStatus": 429` to `200` in that row, run `npx playwright test tests/api/error-cases.spec.js --project=api-stub`, read the Expected and Received lines, then revert with `git checkout -- tests/api/data/errorCases.json`. Completion: you saw exactly one test fail and can explain why the other seven stayed green.
+3. Make it red on purpose. Change `"expectStatus": 429` to `200` in that row, run `npx playwright test tests/api/error-cases.spec.js --project=api-stub`, read the Expected and Received lines, then revert with `git checkout -- tests/api/data/errorCases.json`. Completion: you saw exactly one test fail and can explain why the other nine stayed green.
 4. Run `npm run test:live` without a key. Completion: you can explain why the line says `3 passed, 6 skipped` and what is not covered.
 
 ### Mid level: add a case, prove it bites
 
-1. Add one row to `tests/api/data/errorCases.json`: a wrong key on `/data/2.5/forecast` returns 401. Copy the shape of the existing 401 rows, set `path` to the forecast endpoint, and put `"appid": "definitely-not-the-key"` in `query` without setting `useKey`. Run `npm run test:api`. Completion: the new case appears by name and the count goes from 15 to 16.
-2. Add one UI case in `tests/ui/api-page.spec.js`: every subscribe link reads exactly `Subscribe`. Loop over `products` from `helpers/testData.js` and assert the text on `apiPage.productSubscribeLink(product.name)`. Run `npm test`. Completion: the count goes from 29 to 31 passed locally, because the same case runs on desktop and mobile.
+1. Add one row to `tests/api/data/errorCases.json`: a wrong key on `/data/2.5/forecast` returns 401. Copy the shape of the existing 401 rows, set `path` to the forecast endpoint, and put `"appid": "definitely-not-the-key"` in `query` without setting `useKey`. Run `npm run test:api`. Completion: the new case appears by name and the count goes from 18 to 19.
+2. Add one UI case in `tests/ui/api-page.spec.js`: every subscribe link reads exactly `Subscribe`. Loop over `products` from `helpers/testData.js` and assert the text on `apiPage.productSubscribeLink(product.name)`. Run `npm test`. Completion: the count goes from 32 to 34 passed locally, because the same case runs on desktop and mobile.
 3. Break your own new row. Set its `expectStatus` to `200`, run `npm run test:api`, confirm the case you just added is the one that fails, then revert. Completion: you can say what the failure message showed.
 4. Run `npm run check:mutation` and read `tools/check-tests-catch.js`. Completion: you can explain why this repository keeps three deliberate breakages instead of trusting a green suite.
 
@@ -164,7 +164,7 @@ Read `docs/api-test-plan.md` and `docs/how-it-works.md`, then write a one page r
 - The 429 path is only asserted on the stub. Real rate limit exhaustion needs a paid plan.
 - Accessibility runs on the fixture only, so the real page is never measured.
 - Only Chromium runs. Firefox and WebKit were dropped on purpose.
-- The forecast stub ignores coordinates, so the 400 coordinate case covers current weather only.
+- Coordinates are asserted on the stub only. The live suite has no `lat` and `lon` case.
 - The visual baseline only works on the CI image, so those two cases skip on a laptop.
 - The response time budget is one loose number on one endpoint.
 
@@ -174,5 +174,5 @@ Completion: three gaps, each with evidence, cost, risk, and a recommendation to 
 
 - `docs/how-it-works.md` (English) or `docs/cara-kerja.md` (Bahasa Indonesia): the plain language explanation of why the suite is split into fixture, stub, and live.
 - `docs/api-test-plan.md`: scope, case list, test data, and the decisions behind what is out of scope.
-- `.github/workflows/ci.yml`, `nightly-live.yml`, `nightly-watch.yml`: what runs on every push and what runs at 22:00 WIB.
+- `.github/workflows/ci.yml`, `nightly-live.yml`, `nightly-watch.yml`, `update-baselines.yml`: what runs on every push, what runs at 22:00 WIB, and what runs only by hand.
 - `tests/api/data/errorCases.json`: the fastest place to see how a case is written here.

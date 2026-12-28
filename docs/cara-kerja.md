@@ -34,13 +34,13 @@ Dari situ semuanya dipisah. Sebagian besar cek jalan ke file lokal yang gak mung
 
 ```
                  ┌──────────────────────────────┐
-                 │  npm test  (offline, 31)     │
+                 │  npm test  (offline, 34)     │
                  │  hijau tanpa internet        │
                  └──────────────┬───────────────┘
            ┌────────────────────┴────────────────────┐
            │                                         │
 ┌──────────▼───────────┐              ┌──────────────▼─────────────┐
-│ UI, 8 cek            │              │ API contract, 15 cek       │
+│ UI, 8 cek            │              │ API contract, 16 cek       │
 │ halaman palsu :8080  │              │ API palsu :8081            │
 │ tests/ui/fixture     │              │ tools/serve-api-stub.js    │
 └──────────────────────┘              └────────────────────────────┘
@@ -97,7 +97,7 @@ Terus:
 
 | Perintah | Yang dijalankan | Butuh internet? | Butuh key? |
 | --- | --- | --- | --- |
-| `npm test` | UI desktop, UI mobile, API contract dua endpoint, accessibility, visual. 31 cek, 29 di antaranya jalan di laptop karena cek visual cuma jalan di CI. | Gak | Gak |
+| `npm test` | UI desktop, UI mobile, API contract dua endpoint, accessibility, visual. 34 cek, 32 di antaranya jalan di laptop karena cek visual cuma jalan di CI. | Gak | Gak |
 | `npm run test:live` | Sembilan smoke test `@live`. | Iya | Untuk 6 di antaranya |
 | `npm run check:patterns` | Gagal kalau ada pola terlarang muncul lagi. | Gak | Gak |
 | `npm run check:mutation` | Sengaja ngerusak, lalu harus merah. | Gak | Gak |
@@ -207,5 +207,5 @@ Baseline visual dirender di runner CI `ubuntu-24.04`, jadi kasusnya cuma jalan d
 - Nightly terjadwal pertama telat 5 jam 41 menit. Itu sebabnya slot-nya jam 22.00 WIB, bukan 01.00 WIB.
 - Satu worker secara bawaan, biar tetap kebaca di mesin satu core. Naikin pakai `PW_WORKERS` di runner yang lebih besar.
 - Accessibility check cuma nyakup fixture, bukan halaman asli. Gak ada yang ngukur aksesibilitas halaman asli di sini.
-- Baseline visual dirender di image CI, jadi kasus visual cuma jalan di CI. Di laptop kasusnya di-skip dengan alasan, karena render font beda antar mesin dan baseline dari CI bakal gagal di laptop tanpa sebab yang berguna.
+- Baseline visual dirender di image CI, jadi kasus visual cuma jalan di CI. Di laptop kasusnya di-skip dengan alasan, karena render font beda antar mesin dan baseline dari CI bakal gagal di laptop tanpa sebab yang berguna. Refresh-nya lewat tombol Run workflow di `update-baselines.yml`, lalu PNG hasil unduhan di-commit.
 - Satu run stability sempat melaporkan satu test UI flaky pas pembatas ini lagi dipasang. Sebelas pengulangan setelahnya gak memunculkan lagi, dan penyebabnya gak pernah ketemu. Job stability ada justru karena run kayak gitu. Kejadian kedua tanggal 2026-12-28 muncul pas load rata-rata host 98 di satu CPU, dan run yang sama juga kena timeout teardown, jadi kemungkinan besar penyebabnya mesinnya lambat, bukan race di logika. Tetap belum terbukti.

@@ -64,4 +64,14 @@ test.describe('Forecast API, stub contract', () => {
       expect(slot.main.temp).toBeLessThan(60);
     }
   });
+
+  test('lat and lon return a forecast for the coordinate, not for a city', async ({ request }) => {
+    const response = await request.get(ENDPOINT, { params: { lat: 51.5074, lon: -0.1278, appid: KEY } });
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+    expect(validateForecast(body), formatErrors(validateForecast)).toBe(true);
+    expect(body.city.name).toBe('Coordinate');
+    expect(body.city.coord.lat).toBeCloseTo(51.5074, 3);
+  });
 });
