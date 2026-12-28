@@ -8,7 +8,7 @@ Kalau waktumu cuma lima menit, jalanin empat perintah di bagian bawah. Kalau bar
 
 | Kebutuhan | Versi | Catatan |
 | --- | --- | --- |
-| Node.js | 18 atau lebih baru | Cek pakai `node -v`. CI pakai Node 20 dan 22. |
+| Node.js | 20 atau lebih baru | Cek pakai `node -v`. Playwright 1.66 butuh 20. CI pakai 20 dan 22. |
 | npm | Ikut Node | Dipakai buat `npm ci` dan semua script. |
 | git | Versi terbaru | Buat clone. |
 | Chromium | Dipasang Playwright | Sekali unduh, sekitar 170 MB. |
@@ -39,7 +39,7 @@ Masang tiga dev dependency. Baris terakhirnya kira-kira `added 3 packages, and a
 npx playwright install chromium
 ```
 
-Ngunduh Chromium plus headless shell-nya. Bakal ada progress bar, terus selesai. Di Playwright 1.57 yang keunduh Chromium 143 dan Chromium Headless Shell 143. Kalau di mesinmu udah pernah ada project Playwright lain, langkah ini bisa selesai dalam sedetik.
+Ngunduh Chromium plus headless shell-nya. Bakal ada progress bar, terus selesai. Di Playwright 1.66 yang keunduh Chromium 161 dan Chrome Headless Shell 161. Kalau di mesinmu udah pernah ada project Playwright lain, langkah ini bisa selesai dalam sedetik.
 
 ```bash
 npm test
@@ -95,7 +95,7 @@ Kamu mungkin lagi di luar folder repo, atau belum pernah jalanin `npm ci` di dal
 
 ### 4. `npm ci` nolak jalan di Node lama
 
-Node yang lama bakal ngeluarin `EBADENGINE` atau minta kamu upgrade. Package-nya nyantumin `engines.node >= 18`. Pasang Node 18 atau lebih baru, dan kalau kamu ganti versi pakai version manager, jalanin `npm ci` lagi setelahnya.
+Node yang lama bakal ngeluarin `EBADENGINE` atau minta kamu upgrade. Package-nya nyantumin `engines.node >= 20`. Pasang Node 20 atau lebih baru, dan kalau kamu ganti versi pakai version manager, jalanin `npm ci` lagi setelahnya.
 
 ### 5. Panggilan API live balas 401 padahal key-nya bener
 

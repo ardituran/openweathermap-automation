@@ -28,7 +28,7 @@
   "author": "Idris Ardi",
   "license": "ISC",
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
