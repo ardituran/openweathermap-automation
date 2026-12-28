@@ -237,11 +237,12 @@ $ npm test
 Running 31 tests using 1 worker
   ✓ [ui-desktop] › loads the page with a visible main heading
   ✓ [ui-desktop] › ... the other five UI scenarios
-  ✓ [ui-desktop] › the API fixture page matches its stored screenshot
+  - [ui-desktop] › the API fixture page matches its stored screenshot (skipped, CI only)
   ✓ [ui-desktop] › has no serious or critical accessibility violations
-  ✓ [ui-mobile]  › ... the same eight scenarios on a Pixel 5 profile
+  - [ui-mobile]  › the same screenshot case, skipped for the same reason
+  ✓ [ui-mobile]  › ... the other seven scenarios on a Pixel 5 profile
   ✓ [api-stub]   › ... the 15 API contract cases across weather, forecast, and the error table
-  31 passed
+  29 passed, 2 skipped
 ```
 
 ```bash
@@ -253,6 +254,8 @@ Running 9 tests using 1 worker
   - [live] › 6 live API cases skipped, OPENWEATHER_API_KEY is not set
   3 passed, 6 skipped
 ```
+
+On CI the same command reports 31 passed, because the visual case runs there against a baseline rendered on the same ubuntu-24.04 image. Locally it skips with a stated reason: font metrics differ between machines, so a baseline from one image fails on another by a few pixels. The visual case therefore proves the markup on CI, not on a laptop.
 
 The "cannot fail" check is now automated instead of a note. `npm run check:mutation` renames a product in the fixture, makes the stub answer 200 for an unknown city, and makes the forecast stub return an empty slot list; the suite has to go red all three times. It exits non-zero when a mutation slips through, and the CI job runs it on every push. Earlier manual proofs are still worth reading: one wrong heading used to turn three UI scenarios red, and the first draft of the schema capped temperature at 100, which failed against a Kelvin response.
 
@@ -281,7 +284,7 @@ Main settings in `playwright.config.js`:
 - The nightly workflow degrades instead of failing when `OPENWEATHER_API_KEY` is missing: it skips the six live API cases and stays green on the UI smoke cases. A green nightly run therefore does not prove the API key works. Read the skip count in the log.
 - The accessibility check runs on the fixture, not on the live page. A rule that fails on someone else's page cannot be fixed here, so it would only become noise. Nothing in this repository measures the accessibility of the real site.
 - The response time budget in the live API suite is 2000 ms, deliberately loose. It is there to catch a dependency that went badly slow, not to measure normal speed. A tighter bound would make the nightly flaky.
-- The visual baseline is stored for Linux, the platform CI runs on. On macOS and Windows the visual case skips with a stated reason, because font rendering differs. Run `npx playwright test tests/ui/visual.spec.js --update-snapshots` to build a local baseline on your own machine.
+- The visual baseline is rendered on the ubuntu-24.04 CI runner, so the visual case runs on CI only and skips locally with a stated reason. Font metrics differ between machines, so a baseline from one image would fail on another by a few pixels. The refresh steps are written in the maintenance guide in the qa-workspace-guide repo.
 - While the guardrails were added, one stability run reported a single flaky UI case. Eleven later repeats did not reproduce it and the cause was never found. The stability job exists because of runs like that one. A second sighting on 2026-12-28 happened while the host load average was 98 on one CPU, and the same run also hit teardown timeouts, so slow hardware is the likely cause there, not a logic race. Still unproven.
 
 ## AI disclosure

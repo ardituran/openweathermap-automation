@@ -97,7 +97,7 @@ Terus:
 
 | Perintah | Yang dijalankan | Butuh internet? | Butuh key? |
 | --- | --- | --- | --- |
-| `npm test` | UI desktop, UI mobile, API contract dua endpoint, accessibility, visual. 31 cek. | Gak | Gak |
+| `npm test` | UI desktop, UI mobile, API contract dua endpoint, accessibility, visual. 31 cek, 29 di antaranya jalan di laptop karena cek visual cuma jalan di CI. | Gak | Gak |
 | `npm run test:live` | Sembilan smoke test `@live`. | Iya | Untuk 6 di antaranya |
 | `npm run check:patterns` | Gagal kalau ada pola terlarang muncul lagi. | Gak | Gak |
 | `npm run check:mutation` | Sengaja ngerusak, lalu harus merah. | Gak | Gak |
@@ -155,7 +155,7 @@ Accessibility check-nya jalan di fixture, bukan di halaman asli, dan itu disenga
 
 Budget response time di suite live itu 2000 ms, sengaja longgar. Angka ketat di API publik yang dipakai bareng-bareng bakal bikin test flaky, dan test flaky itu ditinggalin orang dalam seminggu. Budget-nya buat nangkep dependency yang jadi lambat banget, bukan buat ngukur kecepatan normal.
 
-Baseline visual disimpan buat Linux, platform yang dipakai CI, dan kasusnya di-skip di macOS dan Windows dengan alasan yang jelas. Render font beda antar sistem operasi, jadi baseline yang dirender di Linux bakal gagal di Mac karena hal yang gak bisa dibenerin siapa pun. Di mesin kamu sendiri, baseline lokal bisa dibuat dengan `--update-snapshots`.
+Baseline visual dirender di runner CI `ubuntu-24.04`, jadi kasusnya cuma jalan di CI dan di-skip di laptop mana pun dengan alasan yang jelas. Render font beda antar sistem operasi, bahkan antar image Linux, jadi baseline dari satu mesin bakal gagal di mesin lain karena selisih beberapa piksel. Langkah refresh-nya ada di maintenance guide di repo qa-workspace-guide.
 
 ## Cara jelasin ke orang lain
 
@@ -207,5 +207,5 @@ Baseline visual disimpan buat Linux, platform yang dipakai CI, dan kasusnya di-s
 - Nightly terjadwal pertama telat 5 jam 41 menit. Itu sebabnya slot-nya jam 22.00 WIB, bukan 01.00 WIB.
 - Satu worker secara bawaan, biar tetap kebaca di mesin satu core. Naikin pakai `PW_WORKERS` di runner yang lebih besar.
 - Accessibility check cuma nyakup fixture, bukan halaman asli. Gak ada yang ngukur aksesibilitas halaman asli di sini.
-- Baseline visual cuma disimpan buat Linux. Di macOS dan Windows kasus visualnya di-skip dengan alasan, karena render font beda dan baseline Linux bakal gagal tanpa sebab yang berguna.
+- Baseline visual dirender di image CI, jadi kasus visual cuma jalan di CI. Di laptop kasusnya di-skip dengan alasan, karena render font beda antar mesin dan baseline dari CI bakal gagal di laptop tanpa sebab yang berguna.
 - Satu run stability sempat melaporkan satu test UI flaky pas pembatas ini lagi dipasang. Sebelas pengulangan setelahnya gak memunculkan lagi, dan penyebabnya gak pernah ketemu. Job stability ada justru karena run kayak gitu. Kejadian kedua tanggal 2026-12-28 muncul pas load rata-rata host 98 di satu CPU, dan run yang sama juga kena timeout teardown, jadi kemungkinan besar penyebabnya mesinnya lambat, bukan race di logika. Tetap belum terbukti.

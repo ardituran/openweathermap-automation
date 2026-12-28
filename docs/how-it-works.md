@@ -97,7 +97,7 @@ And after that:
 
 | Command | What it runs | Network? | Key? |
 | --- | --- | --- | --- |
-| `npm test` | UI desktop, UI mobile, API contract for two endpoints, accessibility, visual. 31 checks. | No | No |
+| `npm test` | UI desktop, UI mobile, API contract for two endpoints, accessibility, visual. 31 checks, 29 of them on a laptop because the visual check only runs on CI. | No | No |
 | `npm run test:live` | The nine `@live` smoke checks. | Yes | For 6 of them |
 | `npm run check:patterns` | Fails if a banned pattern came back. | No | No |
 | `npm run check:mutation` | Breaks things on purpose, expects red. | No | No |
@@ -155,7 +155,7 @@ The accessibility check runs on the fixture, not on the real page, and that is d
 
 The response-time budget in the live suite is 2000 ms, which is loose on purpose. A tight number on a shared public API produces a flaky test, and a flaky test gets ignored within a week. The budget is there to catch a dependency that went badly slow, not to measure normal speed.
 
-The visual baseline is stored for Linux, the platform CI runs on, and the case skips on macOS and Windows with a stated reason. Font rendering differs between systems, so a baseline rendered on Linux would fail on a Mac for reasons nobody can fix. On your own machine you can generate a local baseline with `--update-snapshots`.
+The visual baseline is rendered on the ubuntu-24.04 CI runner, so the case runs on CI only and skips on any laptop with a stated reason. Font metrics differ between systems and even between Linux images, so a baseline from one image fails on another by a few pixels. The refresh steps are in the maintenance guide in the qa-workspace-guide repo.
 
 ## Explaining it to someone else
 
@@ -207,5 +207,5 @@ The visual baseline is stored for Linux, the platform CI runs on, and the case s
 - The first scheduled night started 5 hours 41 minutes late. That is why the slot is 22.00 WIB and not 01.00 WIB.
 - One worker by default, so it stays predictable on a single-core box. Bump it with `PW_WORKERS` on a bigger runner.
 - The accessibility check covers the fixture, not the real page. Nothing here measures the real page's accessibility.
-- The visual baseline is stored for Linux only. On macOS and Windows the visual case skips with a reason, because font rendering differs and a Linux baseline would fail for no useful cause.
+- The visual baseline is rendered on the CI image, so the visual case runs on CI only. Locally it skips with a reason, because font metrics differ between machines and a CI baseline would fail on a laptop for no useful cause.
 - One stability run reported a flaky UI case while the guardrails were being added. Eleven later repeats did not reproduce it, and the cause was never identified. The stability job exists because of runs like that one. A second sighting on 2026-12-28 happened while the host load average was 98 on one CPU, and the same run also hit teardown timeouts, so slow hardware is the likely cause there, not a logic race. Still unproven.

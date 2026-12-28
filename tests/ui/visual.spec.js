@@ -18,12 +18,15 @@ const { test, expect } = require('@playwright/test');
 // the default timeout. No video here, the screenshot is the artifact.
 test.use({ video: 'off', trace: 'off' });
 
-// Font rendering differs between operating systems, so the baseline is stored
-// for Linux, the platform CI runs on. On a laptop with another system the case
-// skips with a reason instead of failing on pixels nobody can control.
+// The baseline is stored from the ubuntu-24.04 CI runner. Font metrics differ
+// between operating systems and even between Linux images, so a laptop run
+// compares against pixels rendered somewhere else and fails by a few pixels.
+// The case therefore runs on CI only and skips everywhere else with a reason.
+// Update the baseline with the temporary workflow described in
+// docs/maintenance-guide.md in the qa-workspace-guide repo.
 test.skip(
-  process.platform !== 'linux',
-  `the stored baseline is rendered on Linux. Run npx playwright test tests/ui/visual.spec.js --update-snapshots to compare on ${process.platform}.`,
+  !process.env.CI,
+  'the stored baseline is rendered on the ubuntu-24.04 CI runner, so this case runs on CI only',
 );
 
 test.describe('Fixture visual check', () => {
