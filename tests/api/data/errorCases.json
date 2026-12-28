@@ -1,0 +1,66 @@
+[
+  {
+    "name": "a missing key on current weather returns 401",
+    "path": "/data/2.5/weather",
+    "query": { "q": "London" },
+    "expectStatus": 401,
+    "expectCod": "401"
+  },
+  {
+    "name": "a wrong key on current weather returns 401",
+    "path": "/data/2.5/weather",
+    "query": { "q": "London", "appid": "definitely-not-the-key" },
+    "expectStatus": 401,
+    "expectCod": "401"
+  },
+  {
+    "name": "an unknown city on current weather returns 404, not an empty 200",
+    "path": "/data/2.5/weather",
+    "query": { "q": "Qwertyuiopville" },
+    "useKey": true,
+    "expectStatus": 404,
+    "expectCod": "404",
+    "expectMessage": "not found"
+  },
+  {
+    "name": "a rate limited account returns 429 with a Retry-After header",
+    "path": "/data/2.5/weather",
+    "query": { "q": "Rate Limit City" },
+    "useKey": true,
+    "expectStatus": 429,
+    "expectCod": "429",
+    "expectHeaders": { "retry-after": "60" }
+  },
+  {
+    "name": "latitude above 90 returns 400",
+    "path": "/data/2.5/weather",
+    "query": { "lat": 999, "lon": 0 },
+    "useKey": true,
+    "expectStatus": 400,
+    "expectCod": "400"
+  },
+  {
+    "name": "an unsupported path returns 404 with an error body",
+    "path": "/data/2.5/this-endpoint-does-not-exist",
+    "query": {},
+    "useKey": true,
+    "expectStatus": 404,
+    "expectCod": "404"
+  },
+  {
+    "name": "a missing key on forecast returns 401",
+    "path": "/data/2.5/forecast",
+    "query": { "q": "London" },
+    "expectStatus": 401,
+    "expectCod": "401"
+  },
+  {
+    "name": "an unknown city on forecast returns 404",
+    "path": "/data/2.5/forecast",
+    "query": { "q": "Qwertyuiopville" },
+    "useKey": true,
+    "expectStatus": 404,
+    "expectCod": "404",
+    "expectMessage": "not found"
+  }
+]

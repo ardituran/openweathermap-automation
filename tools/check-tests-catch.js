@@ -4,12 +4,13 @@
  *
  * A green run means nothing if the assertions stopped asserting. This script
  * breaks one thing on purpose, checks that the suite goes red, then puts it
- * back. Two mutations, because the UI layer and the contract layer fail in
- * different ways and a broken assertion in one would not show up in the other.
+ * back. Three mutations, because the UI layer, the single object contract, and
+ * the list contract fail in different ways, and a broken assertion in one would
+ * not show up in the other.
  *
  * Nothing here touches the network or a real API key.
  *
- * The two local servers are started once and shared across both runs, so this
+ * The two local servers are started once per mutation and shared by its run, so this
  * script sets PW_OWN_SERVERS and the Playwright config skips its own webServer.
  *
  * Usage: node tools/check-tests-catch.js
@@ -75,8 +76,19 @@ const mutations = [
         "send(res, 404, { cod: '404', message: 'city not found' });",
         "send(res, 200, { cod: '200', message: 'city not found' });"
       ),
-    args: ['--project=api-stub', '--grep', 'an unknown city returns 404'],
+    args: ['--project=api-stub', '--grep', 'unknown city on current weather returns 404'],
     covers: 'lapisan contract sadar ketika server berhenti membalas status yang dijanjikan',
+  },
+  {
+    name: 'forecast stub answers an empty slot list',
+    file: 'tools/serve-api-stub.js',
+    mutate: (source) =>
+      source.replace(
+        'const slots = Number.isFinite(requested) && requested > 0 ? Math.min(requested, 5) : 5;',
+        'const slots = Number.isFinite(requested) && requested > 0 ? Math.min(requested, 5) : 0;'
+      ),
+    args: ['--project=api-stub', '--grep', 'a valid key and a known city return 200 with a list of slots'],
+    covers: 'lapisan contract endpoint kedua sadar ketika daftar slot datang kosong',
   },
 ];
 

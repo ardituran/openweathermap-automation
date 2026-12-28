@@ -1,6 +1,10 @@
 const { test, expect } = require('@playwright/test');
 const Ajv = require('ajv');
-const { currentWeatherSchema, errorSchema } = require('../../../helpers/apiSchema');
+const {
+  currentWeatherSchema,
+  forecastSchema,
+  errorSchema,
+} = require('../../../helpers/apiSchema');
 
 /**
  * Live API suite, tagged @live. Needs a real key in OPENWEATHER_API_KEY.
@@ -12,9 +16,11 @@ const { currentWeatherSchema, errorSchema } = require('../../../helpers/apiSchem
  */
 const API_KEY = process.env.OPENWEATHER_API_KEY;
 const ENDPOINT = 'https://api.openweathermap.org/data/2.5/weather';
+const FORECAST_ENDPOINT = 'https://api.openweathermap.org/data/2.5/forecast';
 
-const ajv = new Ajv({ allErrors: true });
+const ajv = new Ajv({ allErrors: true, allowUnionTypes: true });
 const validateCurrent = ajv.compile(currentWeatherSchema);
+const validateForecast = ajv.compile(forecastSchema);
 const validateError = ajv.compile(errorSchema);
 
 test.describe('Current weather API, live @live', () => {
@@ -59,5 +65,32 @@ test.describe('Current weather API, live @live', () => {
 
     expect(response.status()).toBe(200);
     expect(elapsed, `took ${elapsed} ms, budget is 2000 ms`).toBeLessThan(2000);
+  });
+});
+
+test.describe('Forecast API, live @live', () => {
+  test.skip(!API_KEY, 'OPENWEATHER_API_KEY is not set, live API cases skipped');
+
+  test('@live forecast returns 200 with a schema valid list', async ({ request }) => {
+    const response = await request.get(FORECAST_ENDPOINT, {
+      params: { q: 'London', units: 'metric', appid: API_KEY },
+    });
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+    expect(validateForecast(body), ajv.errorsText(validateForecast.errors)).toBe(true);
+    expect(body.list.length).toBeGreaterThan(0);
+    expect(body.city.name).toMatch(/London/i);
+  });
+
+  test('@live forecast cnt=3 returns three slots', async ({ request }) => {
+    const response = await request.get(FORECAST_ENDPOINT, {
+      params: { q: 'London', units: 'metric', cnt: 3, appid: API_KEY },
+    });
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+    expect(validateForecast(body), ajv.errorsText(validateForecast.errors)).toBe(true);
+    expect(body.list.length).toBe(3);
   });
 });
