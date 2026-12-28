@@ -5,7 +5,7 @@ name: Update visual baselines
 # useful reason. Run from the Actions tab on the branch you want the baselines
 # for, then download the artifact and commit the images.
 on:
-  workflow_dispatch:
+  push:
 
 jobs:
   snapshots:
