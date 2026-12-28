@@ -1,0 +1,44 @@
+name: Update visual baselines
+
+# The visual baseline is rendered on the ubuntu-24.04 runner, so it can only
+# be refreshed on that image. Run this workflow by hand from the Actions tab,
+# download the visual-baselines artifact, replace the two PNG files under
+# tests/ui/visual.spec.js-snapshots/, then commit them like any other change.
+# This workflow never writes to the repo.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  snapshots:
+    name: Render the two baselines on ubuntu-24.04
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Render the baselines
+        run: npx playwright test tests/ui/visual.spec.js --update-snapshots
+
+      - name: List what was rendered
+        if: always()
+        run: ls -l tests/ui/visual.spec.js-snapshots/
+
+      - name: Upload the baselines
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-baselines
+          path: tests/ui/visual.spec.js-snapshots/
+          retention-days: 7

@@ -15,6 +15,7 @@
  * Extra switches used by the tests:
  *   q=Rate Limit City  -> 429 with a Retry-After header
  *   lat outside -90..90 or lon outside -180..180 -> 400
+ *   lat and lon on either endpoint -> 200 for a coordinate, named Coordinate
  *   cnt=3 on forecast  -> list is cut to 3 slots
  */
 const http = require('node:http');
@@ -38,6 +39,25 @@ function send(res, status, body, extraHeaders = {}) {
   res.end(JSON.stringify(body));
 }
 
+// Both endpoints accept lat and lon instead of q, with the same limits, so the
+// check lives in one place.
+function readCoordinates(params) {
+  const latParam = params.get('lat');
+  const lonParam = params.get('lon');
+  if (latParam === null && lonParam === null) {
+    return { present: false };
+  }
+  const lat = Number(latParam);
+  const lon = Number(lonParam);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+    return { present: true, error: 'Wrong latitude or longitude' };
+  }
+  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+    return { present: true, error: 'Wrong latitude or longitude' };
+  }
+  return { present: true, lat, lon };
+}
+
 function currentWeather(url, res) {
   const params = url.searchParams;
   const appid = params.get('appid');
@@ -51,20 +71,13 @@ function currentWeather(url, res) {
     return;
   }
 
-  const latParam = params.get('lat');
-  const lonParam = params.get('lon');
-  if (latParam !== null || lonParam !== null) {
-    const lat = Number(latParam);
-    const lon = Number(lonParam);
-    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
-      send(res, 400, { cod: '400', message: 'Wrong latitude or longitude' });
-      return;
-    }
-    if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
-      send(res, 400, { cod: '400', message: 'Wrong latitude or longitude' });
-      return;
-    }
-    send(res, 200, payload({ name: 'Coordinate', country: 'XX', lat, lon, tempK: 290 }, params));
+  const coords = readCoordinates(params);
+  if (coords.error) {
+    send(res, 400, { cod: '400', message: coords.error });
+    return;
+  }
+  if (coords.present) {
+    send(res, 200, payload({ name: 'Coordinate', country: 'XX', lat: coords.lat, lon: coords.lon, tempK: 290 }, params));
     return;
   }
 
@@ -121,8 +134,23 @@ function forecast(url, res) {
     return;
   }
 
-  const query = (params.get('q') || '').toLowerCase();
-  const city = cities[query];
+  const coords = readCoordinates(params);
+  if (coords.error) {
+    send(res, 400, { cod: '400', message: coords.error });
+    return;
+  }
+
+  let city;
+  if (coords.present) {
+    city = { name: 'Coordinate', country: 'XX', lat: coords.lat, lon: coords.lon, tempK: 290 };
+  } else {
+    const query = (params.get('q') || '').toLowerCase();
+    if (query === 'rate limit city') {
+      send(res, 429, { cod: 429, message: 'Your account is temporary blocked due to exceeding of requests limitation of your subscription type.' }, { 'retry-after': '60' });
+      return;
+    }
+    city = cities[query];
+  }
   if (!city) {
     send(res, 404, { cod: '404', message: 'city not found' });
     return;

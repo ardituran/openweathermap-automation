@@ -101,10 +101,13 @@ openweathermap-automation/
 │   ├── cara-kerja.md              # plain language guide, Bahasa Indonesia
 │   ├── onboarding.md              # setup, troubleshooting, path by level, English
 │   └── onboarding-id.md           # setup, troubleshooting, path by level, Bahasa Indonesia
-├── .github/workflows/
-│   ├── ci.yml                     # static checks plus the offline suites, Node 20 and 22
-│   ├── nightly-live.yml           # live suites at 22.00 WIB, or on demand
-│   └── nightly-watch.yml          # fails when the last nightly run is over 26 hours old
+├── .github/
+│   ├── dependabot.yml             # weekly npm and GitHub Actions updates
+│   └── workflows/
+│       ├── ci.yml                 # static checks plus the offline suites, Node 20 and 22
+│       ├── nightly-live.yml       # live suites at 22.00 WIB, or on demand
+│       ├── nightly-watch.yml      # fails when the last nightly run is over 26 hours old
+│       └── update-baselines.yml   # by hand: re-render the two visual baselines on ubuntu-24.04
 ├── .githooks/pre-commit           # runs the scanner on staged changes
 ├── playwright.config.js           # three local projects, one live project
 ├── package.json
@@ -181,7 +184,7 @@ After that, every commit runs `tools/check-no-secrets.sh --staged` and is blocke
 
 ## Continuous integration
 
-Two workflows, with different jobs.
+Four workflows, with different jobs.
 
 `ci.yml` runs on every push to `main` and on every pull request:
 
@@ -195,6 +198,8 @@ Two workflows, with different jobs.
 Every suite in `npm test` is offline, so this workflow needs no secrets and no network access beyond npm and the browser download.
 
 `nightly-live.yml` runs at 15:00 UTC, which is 22:00 WIB, and can also be started by hand from the Actions tab. It runs `npm run test:live` and keeps the report for 14 days.
+
+`update-baselines.yml` has no trigger except the Run workflow button. It renders the two visual screenshots on `ubuntu-24.04`, uploads them as the `visual-baselines` artifact for 7 days, and never writes to the repo. That is the only supported way to refresh a baseline, because the baseline has to come from the same image CI uses.
 
 `nightly-watch.yml` runs at 02:00 UTC, which is 09:00 WIB. It looks up the newest run of `nightly-live.yml` and goes red when that run is older than 26 hours. A scheduled workflow cannot notice its own absence, so this is the observer that turns a missing night into a visible failure instead of silence. What it cannot do is report a dead scheduler: if GitHub drops cron entirely, the watcher is queued away with everything else.
 
@@ -234,15 +239,15 @@ Real runs on 2026-12-28, Node 24.22.3, Playwright 1.57.0, single worker. Output 
 
 ```bash
 $ npm test
-Running 31 tests using 1 worker
+Running 34 tests using 1 worker
   ✓ [ui-desktop] › loads the page with a visible main heading
   ✓ [ui-desktop] › ... the other five UI scenarios
   - [ui-desktop] › the API fixture page matches its stored screenshot (skipped, CI only)
   ✓ [ui-desktop] › has no serious or critical accessibility violations
   - [ui-mobile]  › the same screenshot case, skipped for the same reason
   ✓ [ui-mobile]  › ... the other seven scenarios on a Pixel 5 profile
-  ✓ [api-stub]   › ... the 15 API contract cases across weather, forecast, and the error table
-  29 passed, 2 skipped
+  ✓ [api-stub]   › ... the 18 API contract cases across weather, forecast, and the error table
+  32 passed, 2 skipped
 ```
 
 ```bash
@@ -255,7 +260,7 @@ Running 9 tests using 1 worker
   3 passed, 6 skipped
 ```
 
-On CI the same command reports 31 passed, because the visual case runs there against a baseline rendered on the same ubuntu-24.04 image. Locally it skips with a stated reason: font metrics differ between machines, so a baseline from one image fails on another by a few pixels. The visual case therefore proves the markup on CI, not on a laptop.
+On CI the same command reports 34 passed, because the visual case runs there against a baseline rendered on the same ubuntu-24.04 image. Locally it skips with a stated reason: font metrics differ between machines, so a baseline from one image fails on another by a few pixels. The visual case therefore proves the markup on CI, not on a laptop.
 
 The "cannot fail" check is now automated instead of a note. `npm run check:mutation` renames a product in the fixture, makes the stub answer 200 for an unknown city, and makes the forecast stub return an empty slot list; the suite has to go red all three times. It exits non-zero when a mutation slips through, and the CI job runs it on every push. Earlier manual proofs are still worth reading: one wrong heading used to turn three UI scenarios red, and the first draft of the schema capped temperature at 100, which failed against a Kelvin response.
 
@@ -285,7 +290,8 @@ Main settings in `playwright.config.js`:
 - The accessibility check runs on the fixture, not on the live page. A rule that fails on someone else's page cannot be fixed here, so it would only become noise. Nothing in this repository measures the accessibility of the real site.
 - The response time budget in the live API suite is 2000 ms, deliberately loose. It is there to catch a dependency that went badly slow, not to measure normal speed. A tighter bound would make the nightly flaky.
 - The visual baseline is rendered on the ubuntu-24.04 CI runner, so the visual case runs on CI only and skips locally with a stated reason. Font metrics differ between machines, so a baseline from one image would fail on another by a few pixels. The refresh steps are written in the maintenance guide in the qa-workspace-guide repo.
-- While the guardrails were added, one stability run reported a single flaky UI case. Eleven later repeats did not reproduce it and the cause was never found. The stability job exists because of runs like that one. A second sighting on 2026-12-28 happened while the host load average was 98 on one CPU, and the same run also hit teardown timeouts, so slow hardware is the likely cause there, not a logic race. Still unproven.
+- `.github/dependabot.yml` opens weekly pull requests for npm and GitHub Actions updates. A Playwright bump is the one to watch: it changes the browser build, so the visual baseline may need a fresh render from `update-baselines.yml` in the same pull request.
+- While the guardrails were added, one stability run reported a single flaky UI case. Eleven later repeats did not reproduce it and the cause was never found. The stability job exists because of runs like that one. A second sighting on 2026-12-28 happened while the host load average was 98 on one CPU, and the same run also hit teardown timeouts, so slow hardware is the likely cause there, not a logic race. Still unproven. A third sighting later that day, load average 56 on one CPU, hit the same case alongside two accessibility teardown timeouts; the case passed on its own 27 seconds later, so the timing is the suspect, not the assertion.
 
 ## AI disclosure
 

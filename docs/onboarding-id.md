@@ -2,7 +2,7 @@
 
 Panduan ini buat siapa pun yang baru pertama buka repo ini. Entah kamu QA junior yang belum pernah jalanin Playwright, QA mid yang mau nambah kasus, atau QA senior yang mau nilai cakupannya masuk akal atau nggak. Kamu gak perlu baca kodenya dulu. Jalanin dulu, baru baca.
 
-Kalau waktumu cuma lima menit, jalanin empat perintah di bagian bawah. Kalau baris terakhirnya `29 passed, 2 skipped`, setup kamu beres.
+Kalau waktumu cuma lima menit, jalanin empat perintah di bagian bawah. Kalau baris terakhirnya `32 passed, 2 skipped`, setup kamu beres.
 
 ## Yang perlu disiapin
 
@@ -45,7 +45,7 @@ Ngunduh Chromium plus headless shell-nya. Bakal ada progress bar, terus selesai.
 npm test
 ```
 
-Baris terakhir `29 passed, 2 skipped`. Di CI perintah yang sama ngelaporin `31 passed`, karena dua cek visual cuma jalan di situ. Run ini nyalain dua server lokal sendiri di port 8080 dan 8081, jadi dua port itu harus kosong. Di mesin satu core siapin waktu beberapa menit, di laptop yang lebih besar lebih cepat.
+Baris terakhir `32 passed, 2 skipped`. Di CI perintah yang sama ngelaporin `34 passed`, karena dua cek visual cuma jalan di situ. Run ini nyalain dua server lokal sendiri di port 8080 dan 8081, jadi dua port itu harus kosong. Di mesin satu core siapin waktu beberapa menit, di laptop yang lebih besar lebih cepat.
 
 Kalau angkanya beda, cocokin sama tabel ini.
 
@@ -53,7 +53,7 @@ Kalau angkanya beda, cocokin sama tabel ini.
 | --- | --- | --- |
 | `ui-desktop` | Cek fixture, baseline visual, accessibility | 8 |
 | `ui-mobile` | Delapan yang sama, profil Pixel 5 | 8 |
-| `api-stub` | Current weather, forecast, dan tabel error | 15 |
+| `api-stub` | Current weather, forecast, dan tabel error | 18 |
 | `live` (cuma lewat `npm run test:live`) | Smoke test ke situs dan API asli | 9 |
 
 Kalau empat perintah itu udah lewat, buka report-nya pakai `npm run test:report`. HTML report terakhir disajikan di `http://localhost:9323`.
@@ -145,15 +145,15 @@ Pilih jalur yang sesuai kamu. Tiap tugas ada pengecekan selesai yang bisa kamu v
 
 ### Junior: jalanin, terus baca
 
-1. Kerjain bagian setup dari clone baru. Selesai kalau kamu lihat `29 passed, 2 skipped` dan bisa nyebut tiga project yang jalan.
+1. Kerjain bagian setup dari clone baru. Selesai kalau kamu lihat `32 passed, 2 skipped` dan bisa nyebut tiga project yang jalan.
 2. Buka report-nya. Cari satu baris dari `tests/api/data/errorCases.json` pakai namanya, misalnya `a rate limited account returns 429 with a Retry-After header`. Selesai kalau kamu bisa bilang kasus itu mengharapkan apa dan file mana yang nulis harapan itu.
-3. Bikin merah sengaja. Ganti `"expectStatus": 429` jadi `200` di baris itu, jalanin `npx playwright test tests/api/error-cases.spec.js --project=api-stub`, baca baris Expected dan Received, lalu balikin pakai `git checkout -- tests/api/data/errorCases.json`. Selesai kalau kamu lihat tepat satu test gagal dan bisa jelasin kenapa tujuh lainnya tetap hijau.
+3. Bikin merah sengaja. Ganti `"expectStatus": 429` jadi `200` di baris itu, jalanin `npx playwright test tests/api/error-cases.spec.js --project=api-stub`, baca baris Expected dan Received, lalu balikin pakai `git checkout -- tests/api/data/errorCases.json`. Selesai kalau kamu lihat tepat satu test gagal dan bisa jelasin kenapa sembilan lainnya tetap hijau.
 4. Jalanin `npm run test:live` tanpa key. Selesai kalau kamu bisa jelasin kenapa barisnya bilang `3 passed, 6 skipped` dan bagian mana yang gak kecover.
 
 ### Mid level: nambah kasus, buktiin gigit
 
-1. Tambah satu baris di `tests/api/data/errorCases.json`: key salah di `/data/2.5/forecast` balas 401. Tiru bentuk baris 401 yang udah ada, isi `path` ke endpoint forecast, dan taruh `"appid": "definitely-not-the-key"` di `query` tanpa nyalain `useKey`. Jalanin `npm run test:api`. Selesai kalau kasus baru muncul pakai namanya dan jumlahnya naik dari 15 ke 16.
-2. Tambah satu kasus UI di `tests/ui/api-page.spec.js`: tiap link subscribe teksnya persis `Subscribe`. Loop `products` dari `helpers/testData.js` dan cek teks di `apiPage.productSubscribeLink(product.name)`. Jalanin `npm test`. Selesai kalau jumlah yang lulus naik dari 29 ke 31 di laptop, karena kasus yang sama jalan di desktop dan mobile.
+1. Tambah satu baris di `tests/api/data/errorCases.json`: key salah di `/data/2.5/forecast` balas 401. Tiru bentuk baris 401 yang udah ada, isi `path` ke endpoint forecast, dan taruh `"appid": "definitely-not-the-key"` di `query` tanpa nyalain `useKey`. Jalanin `npm run test:api`. Selesai kalau kasus baru muncul pakai namanya dan jumlahnya naik dari 18 ke 19.
+2. Tambah satu kasus UI di `tests/ui/api-page.spec.js`: tiap link subscribe teksnya persis `Subscribe`. Loop `products` dari `helpers/testData.js` dan cek teks di `apiPage.productSubscribeLink(product.name)`. Jalanin `npm test`. Selesai kalau jumlah yang lulus naik dari 32 ke 34 di laptop, karena kasus yang sama jalan di desktop dan mobile.
 3. Rusak baris baru kamu sendiri. Set `expectStatus`-nya jadi `200`, jalanin `npm run test:api`, pastiin yang gagal memang kasus yang baru kamu tambah, lalu balikin. Selesai kalau kamu bisa nyebut pesan kegagalannya.
 4. Jalanin `npm run check:mutation` dan baca `tools/check-tests-catch.js`. Selesai kalau kamu bisa jelasin kenapa repo ini nyimpen tiga kerusakan sengaja, bukan percaya aja sama suite yang hijau.
 
@@ -164,7 +164,7 @@ Baca `docs/api-test-plan.md` dan `docs/how-it-works.md`, terus tulis review satu
 - Jalur 429 cuma diuji di stub. Rate limit asli butuh paket berbayar.
 - Accessibility cuma jalan di fixture, jadi halaman asli gak pernah diukur.
 - Cuma Chromium yang jalan. Firefox dan WebKit sengaja dibuang.
-- Stub forecast gak ngurus koordinat, jadi kasus 400 koordinat cuma nyakup current weather.
+- Koordinat cuma diuji di stub. Di suite live belum ada kasus `lat` dan `lon`.
 - Baseline visual cuma cocok di image CI, jadi dua kasus itu di-skip di laptop.
 - Budget response time cuma satu angka longgar di satu endpoint.
 
@@ -174,5 +174,5 @@ Selesai kalau kamu punya tiga celah, masing-masing dengan bukti, biaya, risiko, 
 
 - `docs/how-it-works.md` (English) atau `docs/cara-kerja.md` (Bahasa Indonesia): penjelasan bahasa gampang soal kenapa suite ini dipisah jadi fixture, stub, dan live.
 - `docs/api-test-plan.md`: cakupan, daftar kasus, data test, dan alasan di balik apa yang sengaja gak masuk.
-- `.github/workflows/ci.yml`, `nightly-live.yml`, `nightly-watch.yml`: apa yang jalan tiap push dan apa yang jalan jam 22.00 WIB.
+- `.github/workflows/ci.yml`, `nightly-live.yml`, `nightly-watch.yml`, `update-baselines.yml`: apa yang jalan tiap push, apa yang jalan jam 22.00 WIB, dan apa yang cuma jalan kalau dimulai manual.
 - `tests/api/data/errorCases.json`: tempat paling cepat buat lihat bentuk kasus di repo ini.
