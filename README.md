@@ -6,6 +6,8 @@ Test automation for the OpenWeatherMap API page, written with Playwright and Jav
 
 How it works, in plain language: [English](docs/how-it-works.md) | [Bahasa Indonesia](docs/cara-kerja.md).
 
+New to this repo? Start here: [Onboarding, setup to first green run](docs/onboarding.md) | [Onboarding, dari nol sampai hijau](docs/onboarding-id.md).
+
 ## About this project
 
 The `https://openweathermap.org/api` page lists OpenWeatherMap products and their subscribe links. The site is a third party. It gets redesigned without warning, and in December 2026 it was: the per-product cards with "API doc" links were replaced by parameter tables under top level headings.
@@ -14,8 +16,8 @@ Chasing that markup in every test is a bad deal. So the repository splits the wo
 
 | Suite | Target | Runs in | Purpose |
 | --- | --- | --- | --- |
-| `tests/ui` | `tests/ui/fixture/index.html`, served locally | `npm test` | Deterministic checks of the page object, the card contract, and the assertions themselves |
-| `tests/api` | `tools/serve-api-stub.js`, served locally | `npm test` | Contract checks on the current weather endpoint: status handling, body schema, parameters |
+| `tests/ui` | `tests/ui/fixture/index.html`, served locally | `npm test` | Deterministic checks of the page object, the card contract, the visual baseline, and the assertions themselves |
+| `tests/api` | `tools/serve-api-stub.js`, served locally | `npm test` | Contract checks on the current weather and forecast endpoints: status handling, body schema, parameters |
 | `tests/live` and `tests/api/live` | `openweathermap.org/api` and `api.openweathermap.org` | `npm run test:live` | Smoke check that the real page and the real API still behave like themselves |
 
 A failure in `tests/ui` or `tests/api` means this repository broke. A failure in the live suites may mean the third party changed, which is information, not noise, because it is asked for on demand.
@@ -30,22 +32,29 @@ The fixture suite in `tests/ui/api-page.spec.js` runs twice, once on desktop Chr
 4. **Subscribe links** — every product card has a subscribe link pointing at the pricing path.
 5. **Unknown product** — a product name that does not exist matches zero cards. This is the negative case that proves the locators are specific.
 6. **Layout** — the document does not scroll horizontally, and the subscribe link is visible on the current viewport.
+7. **Visual baseline** — `tests/ui/visual.spec.js` compares a full page screenshot against a stored baseline, one per project, with a 1% pixel tolerance.
+8. **Accessibility** — `tests/ui/a11y.spec.js` runs axe on the fixture and fails on serious or critical findings only.
 
 The live smoke suite in `tests/live/api-page.spec.js` is tagged `@live` and checks three facts that survive a redesign: HTTP 200 with the right title, a non-empty top level heading, and at least four top level headings plus one subscribe link.
 
-The API suite in `tests/api/stub.spec.js` runs against a local stub of `GET /data/2.5/weather` and covers nine cases:
+The API suite runs against a local stub of two endpoints, `GET /data/2.5/weather` and `GET /data/2.5/forecast`.
+
+Current weather, positive cases in `tests/api/stub.spec.js`:
 
 1. **Valid request** — 200 with a body that matches the JSON schema in `helpers/apiSchema.js`.
-2. **Missing key** — 401, with `cod` and `message` in the body.
-3. **Wrong key** — 401.
-4. **Unknown city** — 404, not an empty 200.
-5. **Rate limit** — 429 with a `Retry-After` header.
-6. **Coordinates out of range** — 400.
-7. **Coordinates in range** — 200, coordinates echoed back.
-8. **Units** — `units=metric` returns a number inside the Celsius range.
-9. **Unknown path** — 404 with an error body.
+2. **Coordinates in range** — 200, coordinates echoed back.
+3. **Units** — `units=metric` returns a number inside the Celsius range.
 
-The live API suite in `tests/api/live/live.spec.js` repeats the three cases worth confirming against the real service: 200 with a valid key, 401 with a wrong key, and 404 for an unknown city. It is tagged `@live`, needs `OPENWEATHER_API_KEY`, and skips with a reason when the key is absent. The reasoning behind the split is written in `docs/api-test-plan.md`, including what is deliberately out of scope and why.
+Forecast, positive cases in `tests/api/forecast.spec.js`, a list shape instead of one object:
+
+1. **Valid request** — 200, body matches the forecast schema, `list` not empty, `cnt` equals list length.
+2. **Slot order** — every slot is 3 hours apart.
+3. **`cnt=2`** — the list is cut to exactly two slots.
+4. **Units** — every slot falls inside the Celsius range with `units=metric`.
+
+Error cases live in one table, `tests/api/data/errorCases.json`, run by `tests/api/error-cases.spec.js`. One row per case: missing key on weather, wrong key on weather, unknown city on weather, rate limit with `Retry-After`, latitude above 90, unknown path, missing key on forecast, unknown city on forecast.
+
+The live API suite in `tests/api/live/live.spec.js` repeats the cases worth confirming against the real service: 200 with a valid key, 401 with a wrong key, 404 for an unknown city, a response inside the 2 second budget, forecast 200 with a schema-valid list, and forecast with `cnt=3`. It is tagged `@live`, needs `OPENWEATHER_API_KEY`, and skips with a reason when the key is absent. The reasoning behind the split is written in `docs/api-test-plan.md`, including what is deliberately out of scope and why.
 
 ## Tech stack
 
@@ -69,22 +78,29 @@ openweathermap-automation/
 │   ├── ui/
 │   │   ├── api-page.spec.js       # 6 deterministic UI scenarios
 │   │   ├── a11y.spec.js           # accessibility check on the fixture
+│   │   ├── visual.spec.js         # stores and compares a screenshot baseline
+│   │   ├── visual.spec.js-snapshots/  # one baseline per project, rendered on Linux
 │   │   └── fixture/index.html     # static mirror of the page contract
 │   ├── api/
-│   │   ├── stub.spec.js           # 9 API contract cases against the local stub
-│   │   └── live/live.spec.js      # 4 live API cases, tagged @live
+│   │   ├── stub.spec.js           # 3 current weather contract cases against the local stub
+│   │   ├── forecast.spec.js       # 4 forecast contract cases against the local stub
+│   │   ├── error-cases.spec.js    # runs the rows in data/errorCases.json
+│   │   ├── data/errorCases.json   # 8 negative cases, one row each
+│   │   └── live/live.spec.js      # 6 live API cases, tagged @live
 │   └── live/
 │       └── api-page.spec.js       # 3 live UI smoke cases, tagged @live
 ├── tools/
 │   ├── serve-fixture.js           # static server for tests/ui/fixture
-│   ├── serve-api-stub.js          # local stand-in for /data/2.5/weather
+│   ├── serve-api-stub.js          # local stand-in for weather and forecast
 │   ├── check-no-secrets.sh        # credential scanner, also run by the pre-commit hook
 │   ├── check-test-patterns.sh     # fails when a banned test pattern comes back
 │   └── check-tests-catch.js       # breaks the suite on purpose and expects red
 ├── docs/
 │   ├── api-test-plan.md           # scope, cases, data, and out of scope decisions
 │   ├── how-it-works.md            # plain language guide, English
-│   └── cara-kerja.md              # plain language guide, Bahasa Indonesia
+│   ├── cara-kerja.md              # plain language guide, Bahasa Indonesia
+│   ├── onboarding.md              # setup, troubleshooting, path by level, English
+│   └── onboarding-id.md           # setup, troubleshooting, path by level, Bahasa Indonesia
 ├── .github/workflows/
 │   ├── ci.yml                     # static checks plus the offline suites, Node 20 and 22
 │   ├── nightly-live.yml           # live suites at 22.00 WIB, or on demand
@@ -100,15 +116,16 @@ What each part does:
 - `pages/APIPage.js` hides the selector details behind methods such as `productCard()`, `productDocLink()`, and `getProductNames()`. The tests describe behaviour, not HTML.
 - `helpers/testData.js` is the single place to update when the product list changes. No test code needs editing.
 - `tests/ui/fixture/index.html` is a static page that mirrors the contract the page object expects. It is deliberately small and readable, so a reviewer can see what the suite is asserting against.
-- `tools/serve-api-stub.js` is a hand written stand-in for `GET /data/2.5/weather`. It returns realistic bodies and the documented error codes, so the API cases can run offline and without a key. It is a stub, not a record and replay tool: every response is readable in the file.
+- `tools/serve-api-stub.js` is a hand written stand-in for `GET /data/2.5/weather` and `GET /data/2.5/forecast`. It returns realistic bodies and the documented error codes, so the API cases can run offline and without a key. It is a stub, not a record and replay tool: every response is readable in the file.
 - `helpers/apiSchema.js` holds the JSON schemas, so the stub suite and the live suite check the same shape.
 - `tools/check-no-secrets.sh` stops a commit that carries a credential. It prints the pattern name and the file, never the value.
 - `tools/check-test-patterns.sh` fails the build when a pattern this suite decided against comes back: `waitForTimeout`, `networkidle`, upward `xpath=..` traversal, or `expect(true).toBeTruthy()`. Each one carries its reason in the script.
-- `tools/check-tests-catch.js` proves the suite can still fail. It renames a product in the fixture and expects the UI case to notice, then makes the stub answer 200 for an unknown city and expects the contract case to notice. Both files are restored afterwards.
+- `tests/api/data/errorCases.json` holds the negative API cases as a table. Adding one is a row, not a new code block.
+- `tools/check-tests-catch.js` proves the suite can still fail. It renames a product in the fixture and expects the UI case to notice, makes the stub answer 200 for an unknown city and expects the contract case to notice, then makes the forecast stub return an empty slot list and expects the forecast case to notice. Files are restored afterwards.
 
 ## Getting started
 
-Prerequisites: Node.js 18 or higher and npm.
+Prerequisites: Node.js 18 or higher and npm. First time here? `docs/onboarding.md` walks the same steps with expected output, common errors, and a path for junior, mid, and senior levels.
 
 ```bash
 git clone <this repository>
@@ -137,7 +154,7 @@ All npm scripts:
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | run the UI suite, the API contract suite, and the accessibility check |
+| `npm test` | run the UI suite, the API contract suite, the accessibility check, and the visual check |
 | `npm run test:api` | run the API contract suite only |
 | `npm run test:stability` | run the offline suites three times in a row |
 | `npm run test:live` | run the live suites, tagged `@live` |
@@ -190,7 +207,7 @@ Reading a failure:
 
 ### Adding the API key as a secret
 
-The nightly workflow reads `OPENWEATHER_API_KEY` from repository secrets. Without it, the four live API cases are skipped and the live UI smoke cases still run.
+The nightly workflow reads `OPENWEATHER_API_KEY` from repository secrets. Without it, the six live API cases are skipped and the live UI smoke cases still run.
 
 Through the browser:
 
@@ -213,30 +230,31 @@ GitHub never shows a secret value again after it is saved. It only shows the nam
 
 ## Sample test report
 
-Real runs on 2026-12-16, Node 24.22.3, Playwright 1.66.0, single worker. Output trimmed, test names kept.
+Real runs on 2026-12-28, Node 24.22.3, Playwright 1.57.0, single worker. Output trimmed, test names kept.
 
 ```bash
 $ npm test
-Running 23 tests using 1 worker
-  ✓ [ui-desktop] › loads the page with a visible main heading (1.5s)
+Running 31 tests using 1 worker
+  ✓ [ui-desktop] › loads the page with a visible main heading
   ✓ [ui-desktop] › ... the other five UI scenarios
-  ✓ [ui-desktop] › has no serious or critical accessibility violations (15.9s)
-  ✓ [ui-mobile]  › ... the same seven scenarios on a Pixel 5 profile
-  ✓ [api-stub]   › ... the nine API contract cases
-  23 passed (1.2m)
+  ✓ [ui-desktop] › the API fixture page matches its stored screenshot
+  ✓ [ui-desktop] › has no serious or critical accessibility violations
+  ✓ [ui-mobile]  › ... the same eight scenarios on a Pixel 5 profile
+  ✓ [api-stub]   › ... the 15 API contract cases across weather, forecast, and the error table
+  31 passed
 ```
 
 ```bash
 $ npm run test:live
-Running 7 tests using 1 worker
-  ✓ [live] › @live the API page is reachable and titled correctly (3.9s)
-  ✓ [live] › @live the main heading is visible (3.1s)
-  ✓ [live] › @live the page still lists products and a subscribe entry point (3.2s)
-  - [live] › 4 live API cases skipped, OPENWEATHER_API_KEY is not set
-  3 passed, 4 skipped (15.3s)
+Running 9 tests using 1 worker
+  ✓ [live] › @live the API page is reachable and titled correctly
+  ✓ [live] › @live the main heading is visible
+  ✓ [live] › @live the page still lists products and a subscribe entry point
+  - [live] › 6 live API cases skipped, OPENWEATHER_API_KEY is not set
+  3 passed, 6 skipped
 ```
 
-The "cannot fail" check is now automated instead of a note. `npm run check:mutation` renames a product in the fixture and makes the stub answer 200 for an unknown city; the suite has to go red both times. It exits non-zero when a mutation slips through, and the CI job runs it on every push. Earlier manual proofs are still worth reading: one wrong heading used to turn three UI scenarios red, and the first draft of the schema capped temperature at 100, which failed against a Kelvin response.
+The "cannot fail" check is now automated instead of a note. `npm run check:mutation` renames a product in the fixture, makes the stub answer 200 for an unknown city, and makes the forecast stub return an empty slot list; the suite has to go red all three times. It exits non-zero when a mutation slips through, and the CI job runs it on every push. Earlier manual proofs are still worth reading: one wrong heading used to turn three UI scenarios red, and the first draft of the schema capped temperature at 100, which failed against a Kelvin response.
 
 ## Configuration
 
@@ -255,15 +273,16 @@ Main settings in `playwright.config.js`:
 
 - The live page is a third party. It was redesigned in December 2026: product cards with "API doc" links became parameter tables under top level headings such as `One Call API v 4.0`. That is why the live suite is smoke only and the product level assertions run against the fixture.
 - The fixture is a hand written mirror, not a recording of the real page. When the live contract changes in a way that matters, update the fixture and `helpers/testData.js` together, and say so in the pull request.
-- The API contract suite runs against a stub, so it proves the suite can tell a correct response from a wrong one. It does not prove the provider behaves that way today. The three live API cases cover the part where the stub could be lying, and they need `OPENWEATHER_API_KEY`.
+- The API contract suite runs against a stub, so it proves the suite can tell a correct response from a wrong one. It does not prove the provider behaves that way today. The six live API cases cover the part where the stub could be lying, and they need `OPENWEATHER_API_KEY`.
 - There is no key in this repository and none in git history. The live API cases skip without one.
 - Real rate limit exhaustion is not tested. It needs a paid plan or a long loop against a shared key, and the 429 path is asserted on the stub instead. The full scope decision is in `docs/api-test-plan.md`.
 - `ci.yml` and `nightly-live.yml` wait for a push before they run. The nightly report after the first scheduled run is the real proof that the cron entry works, and there was no scheduled run before this file existed.
 - The first scheduled nightly run started 5 hours 41 minutes after its target time, 23:41 UTC instead of 18:00 UTC. The slot was moved to 15:00 UTC so a queue that long still lands at night, and `nightly-watch.yml` now fails when a night is missed instead of leaving it invisible.
-- The nightly workflow degrades instead of failing when `OPENWEATHER_API_KEY` is missing: it skips the four live API cases and stays green on the UI smoke cases. A green nightly run therefore does not prove the API key works. Read the skip count in the log.
+- The nightly workflow degrades instead of failing when `OPENWEATHER_API_KEY` is missing: it skips the six live API cases and stays green on the UI smoke cases. A green nightly run therefore does not prove the API key works. Read the skip count in the log.
 - The accessibility check runs on the fixture, not on the live page. A rule that fails on someone else's page cannot be fixed here, so it would only become noise. Nothing in this repository measures the accessibility of the real site.
 - The response time budget in the live API suite is 2000 ms, deliberately loose. It is there to catch a dependency that went badly slow, not to measure normal speed. A tighter bound would make the nightly flaky.
-- While the guardrails were added, one stability run reported a single flaky UI case. Eleven later repeats did not reproduce it and the cause was never found. The stability job exists because of runs like that one.
+- The visual baseline is stored for Linux, the platform CI runs on. On macOS and Windows the visual case skips with a stated reason, because font rendering differs. Run `npx playwright test tests/ui/visual.spec.js --update-snapshots` to build a local baseline on your own machine.
+- While the guardrails were added, one stability run reported a single flaky UI case. Eleven later repeats did not reproduce it and the cause was never found. The stability job exists because of runs like that one. A second sighting on 2026-12-28 happened while the host load average was 98 on one CPU, and the same run also hit teardown timeouts, so slow hardware is the likely cause there, not a logic race. Still unproven.
 
 ## AI disclosure
 

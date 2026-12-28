@@ -7,12 +7,15 @@
  * stub, not a mock framework: the responses below are written by hand from the
  * published contract, so a reviewer can read exactly what is being asserted.
  *
- * Endpoint: GET /data/2.5/weather
- * Known cities: London, Jakarta, "City Not Found" is deliberately unknown.
+ * Endpoints:
+ *   GET /data/2.5/weather   current weather, one object
+ *   GET /data/2.5/forecast  5 day / 3 hour forecast, a list of slots
+ * Known cities: London, Jakarta. Anything else is unknown.
  *
  * Extra switches used by the tests:
  *   q=Rate Limit City  -> 429 with a Retry-After header
  *   lat outside -90..90 or lon outside -180..180 -> 400
+ *   cnt=3 on forecast  -> list is cut to 3 slots
  */
 const http = require('node:http');
 
@@ -109,10 +112,75 @@ function payload(city, params) {
   };
 }
 
+function forecast(url, res) {
+  const params = url.searchParams;
+  const appid = params.get('appid');
+
+  if (!appid || appid !== VALID_KEY) {
+    send(res, 401, { cod: 401, message: 'Invalid API key. Please see https://openweathermap.org/faq#error401 for more info.' });
+    return;
+  }
+
+  const query = (params.get('q') || '').toLowerCase();
+  const city = cities[query];
+  if (!city) {
+    send(res, 404, { cod: '404', message: 'city not found' });
+    return;
+  }
+
+  const units = params.get('units') || 'standard';
+  const convert = kelvinTo[units] || kelvinTo.standard;
+  const requested = Number(params.get('cnt'));
+  const slots = Number.isFinite(requested) && requested > 0 ? Math.min(requested, 5) : 5;
+
+  const list = Array.from({ length: slots }, (_, index) => {
+    const dt = 1765800000 + index * 3 * 3600;
+    const temp = Number(convert(city.tempK + index * 0.5).toFixed(2));
+    return {
+      dt,
+      main: {
+        temp,
+        feels_like: temp,
+        temp_min: temp,
+        temp_max: temp,
+        pressure: 1012,
+        humidity: 64,
+      },
+      weather: [{ id: 800, main: 'Clear', description: 'clear sky', icon: '01d' }],
+      clouds: { all: 0 },
+      wind: { speed: 4.1, deg: 200 },
+      pop: 0,
+      sys: { pod: 'd' },
+      dt_txt: new Date(dt * 1000).toISOString().replace('T', ' ').slice(0, 19),
+    };
+  });
+
+  send(res, 200, {
+    cod: '200',
+    message: 0,
+    cnt: list.length,
+    list,
+    city: {
+      id: 2643743,
+      name: city.name,
+      coord: { lat: city.lat, lon: city.lon },
+      country: city.country,
+      population: 1000000,
+      timezone: 0,
+      sunrise: 1765770000,
+      sunset: 1765806000,
+    },
+  });
+}
+
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://127.0.0.1:${PORT}`);
   if (url.pathname === '/data/2.5/weather') {
     currentWeather(url, res);
+    return;
+  }
+  if (url.pathname === '/data/2.5/forecast') {
+    forecast(url, res);
     return;
   }
   send(res, 404, { cod: '404', message: 'Internal error' });
