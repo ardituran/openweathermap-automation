@@ -4,7 +4,7 @@
 
 Test automation for the OpenWeatherMap API page, written with Playwright and JavaScript. This repository is a QA automation portfolio piece: it covers scenario design, a Page Object Model, a deterministic suite that runs offline, a separate smoke suite for the live site, an API contract suite, and continuous integration.
 
-How it works, in plain language: [English](docs/how-it-works.md) | [Bahasa Indonesia](docs/cara-kerja.md).
+How it works, in plain language: [English](docs/how-it-works.md) | [Bahasa Indonesia](docs/how-it-works-id.md).
 
 New to this repo? Start here: [Onboarding, setup to first green run](docs/onboarding.md) | [Onboarding, dari nol sampai hijau](docs/onboarding-id.md).
 
@@ -99,14 +99,14 @@ openweathermap-automation/
 │   └── check-tests-catch.js       # breaks the suite on purpose and expects red
 ├── docs/
 │   ├── api-test-plan.md
-│   ├── cara-kerja.md
+│   ├── how-it-works-id.md
 │   ├── how-it-works.md
 │   ├── maintain-with-ai.md
 │   ├── onboarding-id.md
 │   └── onboarding.md
 │   ├── api-test-plan.md           # scope, cases, data, and out of scope decisions
 │   ├── how-it-works.md            # plain language guide, English
-│   ├── cara-kerja.md              # plain language guide, Bahasa Indonesia
+│   ├── how-it-works-id.md              # plain language guide, Bahasa Indonesia
 │   ├── onboarding.md              # setup, troubleshooting, path by level, English
 │   └── onboarding-id.md           # setup, troubleshooting, path by level, Bahasa Indonesia
 ├── .github/

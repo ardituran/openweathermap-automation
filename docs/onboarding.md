@@ -115,7 +115,7 @@ If the two numbers differ, there is whitespace in it. Never echo or paste the ke
 ### 6. The secret scanner blocks your commit
 
 ```
-[TEMUAN] assigned-secret docs/cara-kerja.md:110 (nilai tidak dicetak)
+[TEMUAN] assigned-secret docs/how-it-works-id.md:110 (nilai tidak dicetak)
 ```
 
 You wrote a placeholder key that looks like a real credential, for example `API_KEY=key_kamu_di_sini`. The scanner matches names like `API_KEY`, `TOKEN`, or `SECRET` followed by a long value. Use a short placeholder such as `your_key_here`. The scanner prints the file and line on purpose, and never the value.
@@ -172,7 +172,7 @@ Completion: three gaps, each with evidence, cost, risk, and a recommendation to 
 
 ## Where to go next
 
-- `docs/how-it-works.md` (English) or `docs/cara-kerja.md` (Bahasa Indonesia): the plain language explanation of why the suite is split into fixture, stub, and live.
+- `docs/how-it-works.md` (English) or `docs/how-it-works-id.md` (Bahasa Indonesia): the plain language explanation of why the suite is split into fixture, stub, and live.
 - `docs/api-test-plan.md`: scope, case list, test data, and the decisions behind what is out of scope.
 - `.github/workflows/ci.yml`, `nightly-live.yml`, `nightly-watch.yml`, `update-baselines.yml`: what runs on every push, what runs at 22:00 WIB, and what runs only by hand.
 - `tests/api/data/errorCases.json`: the fastest place to see how a case is written here.

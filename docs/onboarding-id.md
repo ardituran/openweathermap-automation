@@ -115,7 +115,7 @@ Kalau dua angkanya beda, ada spasi nyempil di situ. Jangan pernah echo atau temp
 ### 6. Scanner credential ngeblokir commit kamu
 
 ```
-[TEMUAN] assigned-secret docs/cara-kerja.md:110 (nilai tidak dicetak)
+[TEMUAN] assigned-secret docs/how-it-works-id.md:110 (nilai tidak dicetak)
 ```
 
 Kamu nulis placeholder yang bentuknya kayak credential beneran, misalnya `API_KEY=key_kamu_di_sini`. Scanner-nya nyari nama kayak `API_KEY`, `TOKEN`, atau `SECRET` yang diikuti nilai panjang. Pakai placeholder pendek aja, misalnya `your_key_here`. Scanner-nya sengaja nyetak nama file dan barisnya, dan gak pernah nyetak nilainya.
@@ -172,7 +172,7 @@ Selesai kalau kamu punya tiga celah, masing-masing dengan bukti, biaya, risiko, 
 
 ## Lanjut ke mana
 
-- `docs/how-it-works.md` (English) atau `docs/cara-kerja.md` (Bahasa Indonesia): penjelasan bahasa gampang soal kenapa suite ini dipisah jadi fixture, stub, dan live.
+- `docs/how-it-works.md` (English) atau `docs/how-it-works-id.md` (Bahasa Indonesia): penjelasan bahasa gampang soal kenapa suite ini dipisah jadi fixture, stub, dan live.
 - `docs/api-test-plan.md`: cakupan, daftar kasus, data test, dan alasan di balik apa yang sengaja gak masuk.
 - `.github/workflows/ci.yml`, `nightly-live.yml`, `nightly-watch.yml`, `update-baselines.yml`: apa yang jalan tiap push, apa yang jalan jam 22.00 WIB, dan apa yang cuma jalan kalau dimulai manual.
 - `tests/api/data/errorCases.json`: tempat paling cepat buat lihat bentuk kasus di repo ini.
