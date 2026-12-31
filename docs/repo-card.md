@@ -23,6 +23,6 @@ Repo overview, FAQ, and docs index kept out of [README.md](../README.md).
 - [onboarding.md](onboarding.md): from clone to first green run, in simple English.
 - [onboarding-id.md](onboarding-id.md): panduan yang sama dalam bahasa Indonesia.
 - [how-it-works.md](how-it-works.md): design, suites, and folders in simple English.
-- [cara-kerja.md](cara-kerja.md): cara kerja repo dalam bahasa Indonesia.
+- [how-it-works-id.md](how-it-works-id.md): cara kerja repo dalam bahasa Indonesia.
 - [api-test-plan.md](api-test-plan.md): scope and reasoning of the API suites, including what is out of scope.
 - [maintain-with-ai.md](maintain-with-ai.md): how to change this repo with an AI assistant, with prompts and rules.
